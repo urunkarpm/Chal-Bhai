@@ -7,9 +7,10 @@ A local-first Android walking companion. No account, backend, or AI service.
 - React + TypeScript + Vite web shell.
 - Capacitor 9 app identity: `Chal Bhai` / `com.chalbhai.steps`.
 - Android 16 (API 36) minimum; target SDK 37 (Android 17) using Capacitor 9.
-- Kotlin alarm bridge source and alarm scheduling primitives.
+- Kotlin alarm bridge source with exact-alarm permission checks and `setAlarmClock()` scheduling.
 - User-selectable alarm tone via the Android ringtone picker.
-- Physical-device alarm verification is **pending**. Do not treat emulator/build checks as proof of reliable alarm delivery.
+- Foreground playback service, full-screen ringing activity, dismiss, and 15-minute snooze source.
+- Android platform generation/integration, compilation, and physical-device alarm verification are **pending**. Do not treat source presence as a working alarm.
 
 ## Requirements
 
@@ -26,7 +27,7 @@ npm run build
 npx cap add android
 ```
 
-After generating the Android platform, copy the native source in `native/android/` into the matching Android app source tree, merge the manifest entries, and register `AlarmPlugin` in `MainActivity`. Then:
+After generating the Android platform, copy all Kotlin files from `native/android/` into `android/app/src/main/java/com/chalbhai/steps/`. Merge `AndroidManifest.snippet.xml` into the generated manifest. Replace the generated `MainActivity.kt` with the supplied one so `AlarmPlugin` is registered. Then:
 
 ```bash
 npx cap sync android
@@ -54,4 +55,4 @@ npx cap open android
 
 ## Verification log
 
-No Android build or physical-device alarm test has been run in this environment yet. Record exact device, OS build, permission state, and result here after testing.
+No dependency install, TypeScript build, Android Gradle build, emulator run, or physical-device alarm test has been run in this environment. Network access to clone/install dependencies was unavailable. Record exact device, OS build, permission state, and result here after testing.
