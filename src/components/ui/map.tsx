@@ -25,7 +25,7 @@ export function Map({ location, route, onRecenter }: Props) {
       style: "https://tiles.openfreemap.org/styles/dark",
       center: [0, 20],
       zoom: 1.7,
-      attributionControl: true,
+      attributionControl: { compact: true },
       renderWorldCopies: false,
     });
     map.addControl(new maplibregl.NavigationControl({ showCompass: true }), "top-right");
