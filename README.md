@@ -27,7 +27,7 @@ npm run build
 npx cap add android
 ```
 
-After generating the Android platform, copy all Kotlin files from `native/android/` into `android/app/src/main/java/com/chalbhai/steps/`. Merge `AndroidManifest.snippet.xml` into the generated manifest. Replace the generated `MainActivity.kt` with the supplied one so `AlarmPlugin` is registered. Then:
+After generating the Android platform, copy all Kotlin files from `native/android/` into `android/app/src/main/java/com/chalbhai/steps/`. Merge `AndroidManifest.snippet.xml` into the generated manifest. Apply the SDK values from `variables.gradle.snippet` to `android/variables.gradle` (minimum 36, compile/target 37). Replace the generated `MainActivity.kt` with the supplied one so `AlarmPlugin` is registered. Then:
 
 ```bash
 npx cap sync android
