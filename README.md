@@ -5,7 +5,8 @@ A local-first Android walking companion. No account, backend, or AI service.
 ## Implementation status
 
 - React + TypeScript + Vite web shell.
-- Phase 2 UI source: onboarding, home dashboard, alarm list/editor, walk session, result, and settings screens with responsive dark styling.
+- OpenUI React UI `0.20.8` integrated for the app's buttons, form inputs, dashboard card, and dark theme provider; existing local-first navigation and screen state remain in React (no chat backend or AI service is introduced).
+- Phase 2 UI source: onboarding, home dashboard, alarm list/editor, walk session, result, and settings screens with responsive dark styling. OpenUI controls are used consistently for actions and form inputs; the home progress panel uses OpenUI Card and a branded OpenUI dark ThemeProvider.
 - Phase 3 local persistence source: daily goal, alarms, selected tone URI, session history, snooze preference, onboarding state, and a date-keyed daily aggregate map are stored in browser local storage on the device.
 - Phase 3 progress logic: local-calendar date keys, replacement (not additive) daily aggregates, goal progress, and consecutive-day streak calculation are implemented in a pure domain module. Unit tests cover local date boundaries, duplicate-source-safe replacement semantics, missing/invalid totals, goal completion, and streak continuity.
 - Capacitor 9 app identity: `Chal Bhai` / `com.chalbhai.steps`.
@@ -46,7 +47,7 @@ npx cap open android
 
 The setup script copies the Kotlin plugins, merges their manifest declarations, applies min, compile, and target SDK 36, adds the Health Connect SDK and coroutine dependencies, and pins AndroidX Core across all Android subprojects to the API-36-compatible 1.17.0 line. It is safe to run again after regenerating the Android platform.
 
-The `.github/workflows/android-build.yml` workflow performs this integration on a clean runner, runs unit tests, and attempts a debug APK build. A successful CI build still does not replace the required physical-phone alarm and Health Connect tests.
+The `.github/workflows/android-build.yml` workflow performs this integration on a clean runner, runs unit tests, and attempts a debug APK build. The web build workflow also validates OpenUI package installation, TypeScript, and Vite bundling. A successful CI build still does not replace the required physical-phone alarm and Health Connect tests.
 
 ## Phase progress
 
@@ -79,6 +80,9 @@ The `.github/workflows/android-build.yml` workflow performs this integration on 
 | Component | Selected version | Notes |
 | --- | --- | --- |
 | Capacitor | 9.x | Current major; Android build currently targets API 36. |
+| OpenUI React UI | 0.20.8 | MIT; UI primitives and theme provider. |
+| OpenUI React Lang | 1.4.3 | MIT; OpenUI UI runtime peer. |
+| OpenUI React Headless | 0.20.8 | MIT; OpenUI UI peer dependency. |
 | Android min SDK | 36 | Product requirement: Android 16+. |
 | Android target SDK | 36 | Android 16 baseline for current build configuration. |
 | Node.js | 24+ | Capacitor 9 requirement. |
