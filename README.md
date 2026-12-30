@@ -57,7 +57,7 @@ The `.github/workflows/android-build.yml` workflow performs this integration on 
 | --- | --- | --- |
 | 1. Project setup + alarm plugin | Scaffold and native alarm source committed; integration gaps listed above | Not built or device-tested |
 | 2. Theme + screens | Onboarding, home, alarms, walk, result, settings source committed | Not built or UI-tested |
-| 3. Local storage + goal + streak | Local persistence plus daily-total/progress/streak domain logic and unit tests committed; daily totals are not yet populated by a real sensor or Health Connect source | 7 unit tests passed in GitHub Actions |
+| 3. Local storage + goal + streak | Local persistence plus daily-total/progress/streak domain logic and unit tests committed; daily totals are not yet populated by a real sensor or Health Connect source | 14 unit tests are defined; latest CI verification pending |
 | 4. Health Connect steps | Read-only permission flow, availability checks, and local-day aggregate query source committed; no fallback sensor or background refresh yet | Not built, permission-flow tested, or device-tested |
 | 5. Live step sensor + foreground service | Not started | Not tested |
 | 6. Walk map | Mapcn map, GPS marker, and in-memory route trace implemented; route persistence and offline tiles are not implemented | Build verification pending; no physical-device GPS test |
@@ -97,7 +97,7 @@ The `.github/workflows/android-build.yml` workflow performs this integration on 
 
 ## Verification log
 
-Latest GitHub Actions run: all 7 Vitest tests passed, the web production build passed, and Capacitor Android generation/native integration/sync passed. Android Kotlin compilation also passed, but `:app:checkDebugAarMetadata` failed because transitive AndroidX Core 1.19.1 requires compile SDK 37 while this app compiles against API 36. The setup script first pinned Core in the app module only; CI showed that Capacitor's library module also needs the constraint. A later build showed that Core 1.17.0 lacks the `PictureInPictureProvider` API required by Capacitor 9. The current setup uses Core/Core-KTX 1.19.1 across all subprojects and compiles against API 37 while retaining min/target API 36. The next CI run must verify this dependency alignment. No APK is available yet. No emulator, Health Connect permission/data test, UI test, or physical-device alarm test has been performed. Record exact device, OS build, permission state, and result here after testing.
+Latest GitHub Actions run: all 7 earlier Vitest tests passed; 7 new elevation tests are now included and await CI verification, the web production build passed, and Capacitor Android generation/native integration/sync passed. Android Kotlin compilation also passed, but `:app:checkDebugAarMetadata` failed because transitive AndroidX Core 1.19.1 requires compile SDK 37 while this app compiles against API 36. The setup script first pinned Core in the app module only; CI showed that Capacitor's library module also needs the constraint. A later build showed that Core 1.17.0 lacks the `PictureInPictureProvider` API required by Capacitor 9. The current setup uses Core/Core-KTX 1.19.1 across all subprojects and compiles against API 37 while retaining min/target API 36. The latest CI run must verify this dependency alignment and the new accessibility/elevation changes. No APK is available yet. No emulator, Health Connect permission/data test, UI test, or physical-device alarm test has been performed. Record exact device, OS build, permission state, and result here after testing.
 
 
 ## Walk map
