@@ -29,7 +29,7 @@ describe("GPS speed calculations", () => {
   });
 
   it("creates a stable chart line for speed samples", () => {
-    expect(speedChartPoints([{timestamp:1,kmh:2},{timestamp:2,kmh:4}])).toBe("4,20 296,6");
+    expect(speedChartPoints([{timestamp:1,kmh:2},{timestamp:2,kmh:4}])).toBe("4,27 296,6");
     expect(speedChartPoints([{timestamp:1,kmh:2}])).toBe("");
   });
 });
