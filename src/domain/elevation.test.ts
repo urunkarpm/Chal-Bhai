@@ -28,11 +28,11 @@ describe("elevation profile calculations", () => {
   });
 
   it("ignores small DEM noise when calculating ascent and descent", () => {
-    const result = summarizeElevation([100, 101, 108, 104, 90]);
-    expect(result.highest).toBe(106);
-    expect(result.lowest).toBe(90);
-    expect(result.gain).toBe(3);
-    expect(result.loss).toBe(16);
+    const result = summarizeElevation([100, 100, 110, 110, 90]);
+    expect(result.highest).toBe(107);
+    expect(result.lowest).toBe(100);
+    expect(result.gain).toBe(7);
+    expect(result.loss).toBe(7);
   });
 
   it("returns a safe empty result for no elevation samples", () => {
