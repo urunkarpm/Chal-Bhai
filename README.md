@@ -44,7 +44,7 @@ npx cap sync android
 npx cap open android
 ```
 
-The setup script copies the Kotlin plugins, merges their manifest declarations, applies min, compile, and target SDK 36, adds the Health Connect SDK and coroutine dependencies, and pins AndroidX Core to the API-36-compatible 1.17.0 line. It is safe to run again after regenerating the Android platform.
+The setup script copies the Kotlin plugins, merges their manifest declarations, applies min, compile, and target SDK 36, adds the Health Connect SDK and coroutine dependencies, and pins AndroidX Core across all Android subprojects to the API-36-compatible 1.17.0 line. It is safe to run again after regenerating the Android platform.
 
 The `.github/workflows/android-build.yml` workflow performs this integration on a clean runner, runs unit tests, and attempts a debug APK build. A successful CI build still does not replace the required physical-phone alarm and Health Connect tests.
 
@@ -85,4 +85,4 @@ The `.github/workflows/android-build.yml` workflow performs this integration on 
 
 ## Verification log
 
-Latest GitHub Actions run: all 7 Vitest tests passed, the web production build passed, and Capacitor Android generation/native integration/sync passed. Android Kotlin compilation also passed, but `:app:checkDebugAarMetadata` failed because transitive AndroidX Core 1.19.1 requires compile SDK 37 while this app compiles against API 36. The setup script now pins Core/Core-KTX 1.17.0; the next CI run must verify that fix. No APK is available yet. No emulator, Health Connect permission/data test, UI test, or physical-device alarm test has been performed. Record exact device, OS build, permission state, and result here after testing.
+Latest GitHub Actions run: all 7 Vitest tests passed, the web production build passed, and Capacitor Android generation/native integration/sync passed. Android Kotlin compilation also passed, but `:app:checkDebugAarMetadata` failed because transitive AndroidX Core 1.19.1 requires compile SDK 37 while this app compiles against API 36. The setup script first pinned Core in the app module only; CI showed that Capacitor's library module also needs the constraint. The script now applies the Core/Core-KTX 1.17.0 resolution rule from the root Gradle project across all subprojects. The next CI run must verify that fix. No APK is available yet. No emulator, Health Connect permission/data test, UI test, or physical-device alarm test has been performed. Record exact device, OS build, permission state, and result here after testing.
