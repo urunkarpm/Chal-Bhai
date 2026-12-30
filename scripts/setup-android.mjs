@@ -94,4 +94,21 @@ if (!gradle.includes("androidx.core:core:1.17.0")) {
   gradle = gradle.replace(/\s*$/, "\n") + "\n" + corePin;
   await writeFile(gradlePath, gradle);
 }
+// Apply the AndroidX pin at the root so it also covers the Capacitor library
+// subproject (an app-module-only resolution rule is not sufficient).
+const rootGradlePath = path.join(root, "android/build.gradle");
+let rootGradle = await readFile(rootGradlePath, "utf8");
+const rootCorePin = [
+  "",
+  "allprojects {",
+  "    configurations.configureEach {",
+  "        resolutionStrategy.force(\\"androidx.core:core:1.17.0\\", \\"androidx.core:core-ktx:1.17.0\\")",
+  "    }",
+  "}",
+  ""
+].join("\\n");
+if (!rootGradle.includes("androidx.core:core-ktx:1.17.0")) {
+  rootGradle = rootGradle.replace(/\\s*$/, "") + rootCorePin;
+  await writeFile(rootGradlePath, rootGradle);
+}
 console.log("Android native plugins, one MainActivity, manifest entries, SDK levels, Health Connect dependencies, and API-36-compatible AndroidX Core integrated.");
