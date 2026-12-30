@@ -4,9 +4,9 @@ import { calculateStreak, getStepsForDate } from "./domain/progress";
 
 type Alarm={id:number,time:string,days:number[],enabled:boolean};
 type Session={id:number,steps:number,minutes:number};
-type Data={goal:number,alarms:Alarm[],sessions:Session[],dailyTotals:Record<string,number>,streak:number,tone:string|null,done:boolean};
+type Data={goal:number,alarms:Alarm[],sessions:Session[],dailyTotals:Record<string,number>,streak:number,snooze:number,tone:string|null,done:boolean};
 const KEY="chal-bhai-local-v1";
-const empty:Data={goal:6000,alarms:[],sessions:[],dailyTotals:{},streak:0,tone:null,done:false};
+const empty:Data={goal:6000,alarms:[],sessions:[],dailyTotals:{},streak:0,snooze:15,tone:null,done:false};
 const load=():Data=>{try{return {...empty,...JSON.parse(localStorage.getItem(KEY)||"{}")};}catch{return empty;}};
 const weekdays=["S","M","T","W","T","F","S"];
 const repeat=(d:number[])=>d.length===7?"Every day":d.length?d.map(x=>["Sun","Mon","Tue","Wed","Thu","Fri","Sat"][x]).join(", "):"No repeat";
@@ -15,7 +15,7 @@ const displayTime=(t:string)=>{const [h,m]=t.split(":").map(Number);return new D
 export default function App(){
  const [data,setData]=useState<Data>(load),[screen,setScreen]=useState(load().done?"home":"onboarding");
  const [status,setStatus]=useState(""),[time,setTime]=useState("18:30"),[days,setDays]=useState([0,1,2,3,4,5,6]),[edit,setEdit]=useState<Alarm|null>(null);
- const [goal,setGoal]=useState(String(data.goal)),[steps,setSteps]=useState(0),[walk,setWalk]=useState(0),[seconds,setSeconds]=useState(0),[running,setRunning]=useState(false),[paused,setPaused]=useState(false);
+ const [goal,setGoal]=useState(String(data.goal)),[walk,setWalk]=useState(0),[seconds,setSeconds]=useState(0),[running,setRunning]=useState(false),[paused,setPaused]=useState(false);
  useEffect(()=>{localStorage.setItem(KEY,JSON.stringify(data));},[data]);
  useEffect(()=>{if(!running||paused)return;const id=setInterval(()=>setSeconds(s=>s+1),1000);return()=>clearInterval(id);},[running,paused]);
  const patch=(p:Partial<Data>)=>setData(d=>({...d,...p}));
