@@ -16,10 +16,11 @@ A local-first Android walking companion. No account, backend, or AI service.
 - Foreground playback service, full-screen ringing activity, dismiss, and 15-minute snooze source.
 - Local alarm registry with restoration after reboot, app replacement, clock/time-zone changes, and exact-alarm permission grant; snoozes use the same registry.
 - Selected ringtone URI is stored locally by the native plugin and reused when a schedule omits a tone URI.
+- Mapcn walk map source: mapcn Map/MapMarker/MapRoute/MapControls components with a dark OpenFreeMap style, local MapLibre worker, and Capacitor Geolocation permission flow; GPS is only watched during an active unpaused walk.
 - Phase 4 Health Connect source: read-only `READ_STEPS` permission, availability/permission checks, explicit permission request, and local-day `StepsRecord.COUNT_TOTAL` aggregation are implemented in `HealthConnectPlugin.kt`. Aggregation has no `DataOrigin` filter so Health Connect can deduplicate and include eligible on-device and connected-device steps. No raw step records are summed.
 - Health Connect dependency is pinned to stable `androidx.health.connect:connect-client:1.1.0`; the generated app module also pins AndroidX Core/Core-KTX to `1.17.0` because Core `1.19.x` requires compile SDK 37, while this Android 16 baseline currently builds against API 36.
 - Known gaps: “Chal” on the native ringing screen does not yet launch the walk session; the current alarm UI schedules only the next occurrence rather than maintaining recurring schedules; the configured snooze duration is not yet passed to native Android; alarm playback timeout and OEM-specific behavior remain unverified.
-- Walk UI currently has a session timer and controls but no live sensor input. Phase 4 Health Connect totals are only refreshed when the app opens or the user taps Refresh; no background refresh is implemented. If Health Connect is unavailable or permission is denied, the app currently has no all-day fallback sensor source. Goal progress and streaks are now wired to stored daily totals but remain zero until a source provides data.
+- Walk UI has a live GPS map and in-memory route trace, but the session step counter still has no live sensor input. Phase 4 Health Connect totals are only refreshed when the app opens or the user taps Refresh; no background refresh is implemented. If Health Connect is unavailable or permission is denied, the app currently has no all-day fallback sensor source. Goal progress and streaks are now wired to stored daily totals but remain zero until a source provides data.
 - Android platform generation/integration, compilation, and physical-device alarm verification are **pending**. Do not treat source presence as a working alarm.
 
 ## Requirements
@@ -57,7 +58,9 @@ The `.github/workflows/android-build.yml` workflow performs this integration on 
 | 2. Theme + screens | Onboarding, home, alarms, walk, result, settings source committed | Not built or UI-tested |
 | 3. Local storage + goal + streak | Local persistence plus daily-total/progress/streak domain logic and unit tests committed; daily totals are not yet populated by a real sensor or Health Connect source | 7 unit tests passed in GitHub Actions |
 | 4. Health Connect steps | Read-only permission flow, availability checks, and local-day aggregate query source committed; no fallback sensor or background refresh yet | Not built, permission-flow tested, or device-tested |
-| 5–7 | Not started | Not tested |
+| 5. Live step sensor + foreground service | Not started | Not tested |
+| 6. Walk map | Mapcn map, GPS marker, and in-memory route trace implemented; route persistence and offline tiles are not implemented | Build verification pending; no physical-device GPS test |
+| 7. Accessibility, tests, release | Not started | Not tested |
 
 ## Health data and privacy
 
@@ -83,6 +86,10 @@ The `.github/workflows/android-build.yml` workflow performs this integration on 
 | OpenUI React UI | 0.20.8 | MIT; UI primitives and theme provider. |
 | OpenUI React Lang | 1.4.3 | MIT; OpenUI UI runtime peer. |
 | OpenUI React Headless | 0.20.8 | MIT; OpenUI UI peer dependency. |
+| mapcn | Registry source | MIT; MapLibre map components copied into the app. |
+| MapLibre GL JS | 6.x | Map rendering engine used by mapcn. |
+| Capacitor Geolocation | 9.0.1 | Location is requested only for active walks. |
+| Tailwind CSS | 4.x | Required styling utilities for mapcn source. |
 | Android min SDK | 36 | Product requirement: Android 16+. |
 | Android target SDK | 36 | Android 16 baseline for current build configuration. |
 | Node.js | 24+ | Capacitor 9 requirement. |
