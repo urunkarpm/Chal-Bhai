@@ -55,7 +55,7 @@ export function WalkMap({ location, route, message }: Props) {
       {!location && (
         <div className="map-empty-overlay">
           <span className="map-pin">⌖</span>
-          <b>{message.startsWith("Requesting") ? "Finding your location" : "Map unavailable"}</b>
+          <b>{(message.startsWith("Requesting") || message.startsWith("Waiting")) ? "Finding your location" : "Map unavailable"}</b>
           <small>{message}</small>
         </div>
       )}
