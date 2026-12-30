@@ -10,6 +10,8 @@ A local-first Android walking companion. No account, backend, or AI service.
 - Kotlin alarm bridge source with exact-alarm permission checks and `setAlarmClock()` scheduling.
 - User-selectable alarm tone via the Android ringtone picker.
 - Foreground playback service, full-screen ringing activity, dismiss, and 15-minute snooze source.
+- Local alarm registry with restoration after reboot, app replacement, clock/time-zone changes, and exact-alarm permission grant; snoozes use the same registry.
+- Selected ringtone URI is stored locally by the native plugin and reused when a schedule omits a tone URI.
 - Android platform generation/integration, compilation, and physical-device alarm verification are **pending**. Do not treat source presence as a working alarm.
 
 ## Requirements
@@ -27,7 +29,7 @@ npm run build
 npx cap add android
 ```
 
-After generating the Android platform, copy all Kotlin files from `native/android/` into `android/app/src/main/java/com/chalbhai/steps/`. Merge `AndroidManifest.snippet.xml` into the generated manifest. Apply the SDK values from `variables.gradle.snippet` to `android/variables.gradle` (minimum 36, compile/target 37). Replace the generated `MainActivity.kt` with the supplied one so `AlarmPlugin` is registered. Then:
+After generating the Android platform, copy all Kotlin files from `native/android/` into `android/app/src/main/java/com/chalbhai/steps/`. Merge `AndroidManifest.snippet.xml` into the generated manifest. This includes the boot receiver and the `RECEIVE_BOOT_COMPLETED` permission for alarm restoration. Apply the SDK values from `variables.gradle.snippet` to `android/variables.gradle` (minimum 36, compile/target 37). Replace the generated `MainActivity.kt` with the supplied one so `AlarmPlugin` is registered. Then:
 
 ```bash
 npx cap sync android
