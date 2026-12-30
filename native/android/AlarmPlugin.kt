@@ -30,7 +30,7 @@ class AlarmPlugin : Plugin() {
                 data = Uri.parse("package:${context.packageName}")
             }
             startActivityForResult(call, intent, "alarmPermissionResult")
-        } else call.resolve()
+        } else call.resolve(JSObject().put("granted", true))
     }
 
     @ActivityCallback
@@ -38,6 +38,7 @@ class AlarmPlugin : Plugin() {
         if (call == null) return
         val manager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
         call.resolve(JSObject().put("granted", Build.VERSION.SDK_INT < Build.VERSION_CODES.S || manager.canScheduleExactAlarms()))
+        AlarmStore.rescheduleAll(context)
     }
 
     @PluginMethod
@@ -47,6 +48,9 @@ class AlarmPlugin : Plugin() {
             putExtra(RingtoneManager.EXTRA_RINGTONE_TITLE, "Choose your Chal Bhai alarm tone")
             putExtra(RingtoneManager.EXTRA_RINGTONE_SHOW_SILENT, false)
             putExtra(RingtoneManager.EXTRA_RINGTONE_SHOW_DEFAULT, true)
+            val current = context.getSharedPreferences("chal_bhai_settings", Context.MODE_PRIVATE)
+                .getString("toneUri", null)
+            if (current != null) putExtra(RingtoneManager.EXTRA_RINGTONE_EXISTING_URI, Uri.parse(current))
         }
         startActivityForResult(call, intent, "tonePickerResult")
     }
@@ -54,11 +58,24 @@ class AlarmPlugin : Plugin() {
     @ActivityCallback
     private fun tonePickerResult(call: PluginCall, result: androidx.activity.result.ActivityResult) {
         if (call == null) return
-        val uri = result.data?.getParcelableExtra<Uri>(RingtoneManager.EXTRA_RINGTONE_PICKED_URI)
+        val uri = if (result.resultCode == android.app.Activity.RESULT_OK) {
+            if (Build.VERSION.SDK_INT >= 33) {
+                result.data?.getParcelableExtra(RingtoneManager.EXTRA_RINGTONE_PICKED_URI, Uri::class.java)
+            } else {
+                @Suppress("DEPRECATION")
+                result.data?.getParcelableExtra<Uri>(RingtoneManager.EXTRA_RINGTONE_PICKED_URI)
+            }
+        } else null
         val response = JSObject()
         if (uri != null) {
+            context.getSharedPreferences("chal_bhai_settings", Context.MODE_PRIVATE)
+                .edit().putString("toneUri", uri.toString()).apply()
             response.put("uri", uri.toString())
             response.put("title", RingtoneManager.getRingtone(context, uri)?.getTitle(context) ?: "Selected tone")
+        } else {
+            val saved = context.getSharedPreferences("chal_bhai_settings", Context.MODE_PRIVATE)
+                .getString("toneUri", null)
+            if (saved != null) response.put("uri", saved)
         }
         call.resolve(response)
     }
@@ -67,42 +84,31 @@ class AlarmPlugin : Plugin() {
     fun schedule(call: PluginCall) {
         val id = call.getInt("id") ?: run { call.reject("Missing alarm id"); return }
         val triggerAt = call.getLong("triggerAt") ?: run { call.reject("Missing triggerAt"); return }
+        if (triggerAt <= System.currentTimeMillis()) {
+            call.reject("Alarm time must be in the future")
+            return
+        }
         val manager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && !manager.canScheduleExactAlarms()) {
             call.reject("Exact alarm permission is not granted")
             return
         }
-        val intent = Intent(context, AlarmReceiver::class.java).apply {
-            putExtra("alarmId", id)
-            putExtra("title", call.getString("title") ?: "Chal bhai, walk ka time!")
-            putExtra("body", call.getString("body") ?: "Time for a walk.")
-            putExtra("toneUri", call.getString("toneUri"))
+        val title = call.getString("title") ?: "Chal bhai, walk ka time!"
+        val body = call.getString("body") ?: "Time for a walk."
+        val tone = call.getString("toneUri") ?: context.getSharedPreferences("chal_bhai_settings", Context.MODE_PRIVATE)
+            .getString("toneUri", null)
+        try {
+            AlarmStore.schedule(context, id, triggerAt, title, body, tone)
+            call.resolve()
+        } catch (error: Exception) {
+            call.reject("Could not schedule alarm: ${error.message}")
         }
-        val pending = android.app.PendingIntent.getBroadcast(
-            context, id, intent,
-            android.app.PendingIntent.FLAG_UPDATE_CURRENT or android.app.PendingIntent.FLAG_IMMUTABLE
-        )
-        val showIntent = Intent(context, MainActivity::class.java)
-        val showPending = android.app.PendingIntent.getActivity(
-            context, id + 100000, showIntent,
-            android.app.PendingIntent.FLAG_UPDATE_CURRENT or android.app.PendingIntent.FLAG_IMMUTABLE
-        )
-        manager.setAlarmClock(AlarmManager.AlarmClockInfo(triggerAt, showPending), pending)
-        call.resolve()
     }
 
     @PluginMethod
     fun cancel(call: PluginCall) {
         val id = call.getInt("id") ?: run { call.reject("Missing alarm id"); return }
-        val intent = Intent(context, AlarmReceiver::class.java)
-        val pending = android.app.PendingIntent.getBroadcast(
-            context, id, intent,
-            android.app.PendingIntent.FLAG_NO_CREATE or android.app.PendingIntent.FLAG_IMMUTABLE
-        )
-        if (pending != null) {
-            (context.getSystemService(Context.ALARM_SERVICE) as AlarmManager).cancel(pending)
-            pending.cancel()
-        }
+        AlarmStore.cancel(context, id)
         call.resolve()
     }
 }
