@@ -9,7 +9,15 @@ import {
 } from "./ui/mapcn";
 export type WalkPoint = { longitude: number; latitude: number };
 
-type Props = { location: WalkPoint | null; route: WalkPoint[]; message: string };
+export type WalkMapTheme = "dark" | "liberty" | "bright" | "positron" | "fiord";
+type Props = { location: WalkPoint | null; route: WalkPoint[]; message: string; theme: WalkMapTheme };
+const mapStyles: Record<WalkMapTheme, string> = {
+  dark: "https://tiles.openfreemap.org/styles/dark",
+  liberty: "https://tiles.openfreemap.org/styles/liberty",
+  bright: "https://tiles.openfreemap.org/styles/bright",
+  positron: "https://tiles.openfreemap.org/styles/positron",
+  fiord: "https://tiles.openfreemap.org/styles/fiord",
+};
 
 function FollowLocation({ location }: { location: WalkPoint | null }) {
   const { map, isLoaded } = useMap();
@@ -22,7 +30,7 @@ function FollowLocation({ location }: { location: WalkPoint | null }) {
   return null;
 }
 
-export function WalkMap({ location, route, message }: Props) {
+export function WalkMap({ location, route, message, theme }: Props) {
   const coordinates = route.length > 1
     ? route.map((point) => [point.longitude, point.latitude] as [number, number])
     : [];
@@ -33,10 +41,7 @@ export function WalkMap({ location, route, message }: Props) {
         center={[0, 20]}
         zoom={1.7}
         theme="dark"
-        styles={{
-          dark: "https://tiles.openfreemap.org/styles/dark",
-          light: "https://tiles.openfreemap.org/styles/positron",
-        }}
+        styles={{ dark: mapStyles[theme], light: mapStyles[theme] }}
         attributionControl={{ compact: true }}
       >
         <MapControls position="top-right" showZoom showCompass />
