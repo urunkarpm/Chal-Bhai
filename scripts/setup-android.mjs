@@ -59,7 +59,7 @@ await writeFile(manifestPath, manifest);
 
 const variablesPath = path.join(root, "android/variables.gradle");
 let variables = await readFile(variablesPath, "utf8");
-for (const [key, value] of Object.entries({ minSdkVersion: 36, compileSdkVersion: 36, targetSdkVersion: 36 })) {
+for (const [key, value] of Object.entries({ minSdkVersion: 36, compileSdkVersion: 37, targetSdkVersion: 36 })) {
   const pattern = new RegExp("(\\b" + key + "\\s*=\\s*)\\d+");
   if (pattern.test(variables)) variables = variables.replace(pattern, "$1" + value);
   else throw new Error("Could not find " + key + " in android/variables.gradle");
@@ -85,12 +85,12 @@ const corePin = [
   "configurations.configureEach {",
   "    resolutionStrategy.force(",
   "        \"androidx.core:core:1.17.0\",",
-  "        \"androidx.core:core-ktx:1.17.0\"",
+  "        \"androidx.core:core-ktx:1.19.1\"",
   "    )",
   "}",
   ""
 ].join("\n");
-if (!gradle.includes("androidx.core:core:1.17.0")) {
+if (!gradle.includes("androidx.core:core:1.19.1")) {
   gradle = gradle.replace(/\s*$/, "\n") + "\n" + corePin;
   await writeFile(gradlePath, gradle);
 }
@@ -102,7 +102,7 @@ const rootCorePin = [
   "",
   "allprojects {",
   "    configurations.configureEach {",
-  '        resolutionStrategy.force("androidx.core:core:1.17.0", "androidx.core:core-ktx:1.17.0")',
+  '        resolutionStrategy.force("androidx.core:core:1.17.0", "androidx.core:core-ktx:1.19.1")',
   "    }",
   "}",
   ""
@@ -111,4 +111,4 @@ if (!rootGradle.includes("androidx.core:core-ktx:1.17.0")) {
   rootGradle = rootGradle.replace(/\s*$/, "") + rootCorePin;
   await writeFile(rootGradlePath, rootGradle);
 }
-console.log("Android native plugins, one MainActivity, manifest entries, SDK levels, Health Connect dependencies, and API-36-compatible AndroidX Core integrated.");
+console.log("Android native plugins, one MainActivity, manifest entries, SDK levels, Health Connect dependencies, and API-37-compatible AndroidX Core integrated.");
