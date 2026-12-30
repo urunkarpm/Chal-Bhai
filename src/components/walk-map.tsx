@@ -47,7 +47,11 @@ export function WalkMap({ location, route, message, theme }: Props) {
         <MapControls position="top-right" showZoom showCompass />
         <FollowLocation location={location} />
         {coordinates.length > 1 && (
-          <MapRoute coordinates={coordinates} color="#39ff88" width={4} opacity={0.95} interactive={false} />
+          <>
+            <MapRoute id="walk-route-glow" coordinates={coordinates} color="#39ff88" width={18} opacity={0.22} interactive={false} />
+            <MapRoute id="walk-route-halo" coordinates={coordinates} color="#39ff88" width={9} opacity={0.42} interactive={false} />
+            <MapRoute id="walk-route-core" coordinates={coordinates} color="#8dffbd" width={3.5} opacity={1} interactive={false} />
+          </>
         )}
         {location && (
           <MapMarker longitude={location.longitude} latitude={location.latitude} anchor="center">
