@@ -102,13 +102,13 @@ const rootCorePin = [
   "",
   "allprojects {",
   "    configurations.configureEach {",
-  "        resolutionStrategy.force(\\"androidx.core:core:1.17.0\\", \\"androidx.core:core-ktx:1.17.0\\")",
+  '        resolutionStrategy.force("androidx.core:core:1.17.0", "androidx.core:core-ktx:1.17.0")',
   "    }",
   "}",
   ""
-].join("\\n");
+].join("\n");
 if (!rootGradle.includes("androidx.core:core-ktx:1.17.0")) {
-  rootGradle = rootGradle.replace(/\\s*$/, "") + rootCorePin;
+  rootGradle = rootGradle.replace(/\s*$/, "") + rootCorePin;
   await writeFile(rootGradlePath, rootGradle);
 }
 console.log("Android native plugins, one MainActivity, manifest entries, SDK levels, Health Connect dependencies, and API-36-compatible AndroidX Core integrated.");
