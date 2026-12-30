@@ -74,3 +74,11 @@ h1{margin:0;color:#f4f7f5;font-size:clamp(48px,12vw,66px);font-weight:820;letter
 .elevation-heading{display:flex;align-items:center;justify-content:space-between;gap:10px}.elevation-heading .section-label{margin-bottom:5px}.elevation-heading b{font-size:15px;letter-spacing:-.03em}.elevation-source{color:#8f9c95;font-size:8px;font-weight:850;letter-spacing:.12em}
 .elevation-current{display:flex;align-items:baseline;gap:8px;margin:16px 0 3px}.elevation-current strong{font-size:31px;letter-spacing:-.06em;font-variant-numeric:tabular-nums}.elevation-current span{color:#899790;font-size:8px;font-weight:850;letter-spacing:.13em}
 .elevation-chart{display:block;width:100%;height:74px;margin:4px 0 10px;overflow:visible}.elevation-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding-top:12px;border-top:1px solid #ffffff12}.elevation-stats>div{display:flex;min-width:0;flex-direction:column;gap:5px}.elevation-stats b{font-size:13px;font-variant-numeric:tabular-nums}.elevation-stats span,.elevation-range{color:#899790;font-size:8px;font-weight:850;letter-spacing:.1em}.elevation-range{margin:10px 0 0}.elevation-empty{display:flex;align-items:center;gap:10px;min-height:62px;color:#aab5b0}.elevation-empty>span{color:#39ff88;font-size:25px}.elevation-empty p{font-size:11px;line-height:1.5}.elevation-footnote{margin:10px 0 0;color:#78877f;font-size:9px;line-height:1.5}
+
+
+/* Keyboard and assistive-technology support */
+.skip-link{position:absolute;z-index:30;top:8px;left:8px;transform:translateY(-160%);padding:12px 16px;border:2px solid var(--green);border-radius:12px;background:#07120b;color:#fff;font-size:13px;font-weight:800;text-decoration:none}
+.skip-link:focus{transform:translateY(0);outline:3px solid #fff;outline-offset:3px}
+#main-content{scroll-margin-top:18px}
+[aria-current="page"]{outline:1px solid #39ff8860;outline-offset:2px}
+@media(forced-colors:active){.skip-link:focus,.app-shell button:focus-visible,.app-shell input:focus-visible,.app-shell select:focus-visible{outline:2px solid Highlight}}
