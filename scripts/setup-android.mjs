@@ -59,8 +59,8 @@ await writeFile(manifestPath, manifest);
 
 const variablesPath = path.join(root, "android/variables.gradle");
 let variables = await readFile(variablesPath, "utf8");
-for (const [key, value] of Object.entries({ minSdkVersion: 36, compileSdkVersion: 37, targetSdkVersion: 36 })) {
-  const pattern = new RegExp("(\\b" + key + "\\s*=\\s*)\\d+");
+for (const [key, value] of Object.entries({ minSdkVersion: 36, compileSdkVersion: 36.1, targetSdkVersion: 36 })) {
+  const pattern = new RegExp("(\\b" + key + "\\s*=\\s*)\\d+(?:\\.\\d+)?");
   if (pattern.test(variables)) variables = variables.replace(pattern, "$1" + value);
   else throw new Error("Could not find " + key + " in android/variables.gradle");
 }
@@ -80,17 +80,17 @@ if (!gradle.includes("androidx.health.connect:connect-client")) {
 await writeFile(gradlePath, gradle);
 
 // Capacitor currently selects AndroidX Core 1.19.x transitively, which requires
-// compile SDK 37. Keep Core on the API-37-compatible 1.19.1 line for this build.
+// compile SDK 37. Keep Core on the API-36.1-compatible 1.18.0 line for this build.
 const corePin = [
   "configurations.configureEach {",
   "    resolutionStrategy.force(",
-  "        \"androidx.core:core:1.19.1\",",
-  "        \"androidx.core:core-ktx:1.19.1\"",
+  "        \"androidx.core:core:1.18.0\",",
+  "        \"androidx.core:core-ktx:1.18.0\"",
   "    )",
   "}",
   ""
 ].join("\n");
-if (!gradle.includes("androidx.core:core:1.19.1")) {
+if (!gradle.includes("androidx.core:core:1.18.0")) {
   gradle = gradle.replace(/\s*$/, "\n") + "\n" + corePin;
   await writeFile(gradlePath, gradle);
 }
@@ -102,13 +102,13 @@ const rootCorePin = [
   "",
   "allprojects {",
   "    configurations.configureEach {",
-  '        resolutionStrategy.force("androidx.core:core:1.19.1", "androidx.core:core-ktx:1.19.1")',
+  '        resolutionStrategy.force("androidx.core:core:1.18.0", "androidx.core:core-ktx:1.18.0")',
   "    }",
   "}",
   ""
 ].join("\n");
-if (!rootGradle.includes("androidx.core:core-ktx:1.19.1")) {
+if (!rootGradle.includes("androidx.core:core-ktx:1.18.0")) {
   rootGradle = rootGradle.replace(/\s*$/, "") + rootCorePin;
   await writeFile(rootGradlePath, rootGradle);
 }
-console.log("Android native plugins, one MainActivity, manifest entries, SDK levels, Health Connect dependencies, and API-37-compatible AndroidX Core integrated.");
+console.log("Android native plugins, one MainActivity, manifest entries, SDK levels, Health Connect dependencies, and API-36.1-compatible AndroidX Core integrated.");
