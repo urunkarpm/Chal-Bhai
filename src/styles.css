@@ -89,3 +89,13 @@ h1{margin:0;color:#f4f7f5;font-size:clamp(48px,12vw,66px);font-weight:820;letter
 .speed-current{display:flex;align-items:baseline;gap:8px;margin:16px 0 1px}.speed-current strong{font-size:34px;letter-spacing:-.07em;font-variant-numeric:tabular-nums}.speed-current span{color:#899790;font-size:8px;font-weight:850;letter-spacing:.13em}
 .speed-chart{display:block;width:100%;height:82px;margin:3px 0 10px;overflow:visible}.speed-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding-top:12px;border-top:1px solid #ffffff12}.speed-stats>div{display:flex;min-width:0;flex-direction:column;gap:5px}.speed-stats b{font-size:14px;font-variant-numeric:tabular-nums}.speed-stats b small{color:#899790;font-size:9px;font-weight:650}.speed-stats span{color:#899790;font-size:8px;font-weight:850;letter-spacing:.12em}
 .speed-empty{display:flex;align-items:center;gap:10px;min-height:70px;color:#aab5b0}.speed-empty>span{color:#39ff88;font-size:25px}.speed-empty p{font-size:11px;line-height:1.5}.speed-footnote{margin:10px 0 0;color:#78877f;font-size:9px;line-height:1.5}
+
+
+/* Walk map actions: recenter sits above the compact, collapsed attribution control. */
+.walk-map-recenter{position:absolute;z-index:11;right:10px;bottom:48px;display:grid;width:38px;height:38px;place-items:center;border:1px solid #ffffff2b;border-radius:12px;background:#10191cf2;color:#f2fff6;box-shadow:0 4px 16px #0008}
+.walk-map-recenter:disabled{opacity:.45;cursor:not-allowed}
+.walk-map-recenter:not(:disabled):active{transform:scale(.95)}
+.walk-map .maplibregl-ctrl-attrib.maplibregl-compact{width:28px;min-height:28px;padding:0;background:#10191cf2;border:1px solid #ffffff30;border-radius:9px}
+.walk-map .maplibregl-ctrl-attrib.maplibregl-compact .maplibregl-ctrl-attrib-button{width:28px;height:28px;filter:invert(1)}
+.walk-speed{border-color:#39ff8840;background:linear-gradient(145deg,#192923,#0d1715);box-shadow:0 12px 35px #0005}
+.speed-current strong{color:#f4fff7}
