@@ -12,6 +12,7 @@ A local-first Android walking companion. No account, backend, or AI service.
 - Foreground playback service, full-screen ringing activity, dismiss, and 15-minute snooze source.
 - Local alarm registry with restoration after reboot, app replacement, clock/time-zone changes, and exact-alarm permission grant; snoozes use the same registry.
 - Selected ringtone URI is stored locally by the native plugin and reused when a schedule omits a tone URI.
+- Known Phase 1 gap: the current “Chal” action dismisses the ringing screen but does not yet launch a walk session. The walk-session flow is scheduled for a later phase; alarm playback timeout and complete OEM-specific behavior also remain unverified.
 - Android platform generation/integration, compilation, and physical-device alarm verification are **pending**. Do not treat source presence as a working alarm.
 
 ## Requirements
