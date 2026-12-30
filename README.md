@@ -16,6 +16,7 @@ A local-first Android walking companion. No account, backend, or AI service.
 - Foreground playback service, full-screen ringing activity, dismiss, and 15-minute snooze source.
 - Local alarm registry with restoration after reboot, app replacement, clock/time-zone changes, and exact-alarm permission grant; snoozes use the same registry.
 - Selected ringtone URI is stored locally by the native plugin and reused when a schedule omits a tone URI.
+- Terrain intelligence source: route elevation is fetched from Open-Meteo's elevation API using up to 60 sampled GPS coordinates; the Walk screen shows an approximate elevation profile, current sampled altitude, smoothed ascent/descent, and high/low points. Terrain requests are made during an active walk only; 90 m DEM resolution means short slopes and stairs may not be represented.
 - Mapcn walk map source: mapcn Map/MapMarker/MapRoute/MapControls components with five selectable OpenFreeMap styles (Dark, Liberty, Bright, Positron, Fiord), layered neon-glow route rendering, local MapLibre worker, and Capacitor/browser geolocation permission flow; GPS is only watched during an active unpaused walk.
 - Phase 4 Health Connect source: read-only `READ_STEPS` permission, availability/permission checks, explicit permission request, and local-day `StepsRecord.COUNT_TOTAL` aggregation are implemented in `HealthConnectPlugin.kt`. Aggregation has no `DataOrigin` filter so Health Connect can deduplicate and include eligible on-device and connected-device steps. No raw step records are summed.
 - Health Connect dependency is pinned to stable `androidx.health.connect:connect-client:1.1.0`; the generated app module also pins AndroidX Core/Core-KTX to `1.17.0` because Core `1.19.x` requires compile SDK 37, while this Android 16 baseline currently builds against API 36.
@@ -100,6 +101,9 @@ Latest GitHub Actions run: all 7 Vitest tests passed, the web production build p
 
 
 ## Walk map
+
+During an active walk, the elevation panel samples the recorded route and queries the Open-Meteo Elevation API. It displays an approximate terrain profile, estimated elevation at the latest sampled point, cumulative ascent/descent (ignoring small 3 m fluctuations), and high/low points. The request includes up to 60 route coordinates and is refreshed as the route grows. Elevation data is approximate at 90 m terrain resolution; it is not a barometric measurement and should not be used for safety-critical navigation. The API requires an internet connection.
+
 
 The Walk tab uses the mapcn MapLibre component source with five user-selectable OpenFreeMap basemaps (Dark, Liberty, Bright, Positron, Fiord), chosen in Settings and saved locally. The walked path is rendered as a layered green glow with a bright centre line. Android requests location permission when a walk starts. On the web, starting a walk invokes browser geolocation, which prompts for permission; the site must be served over HTTPS or localhost. Location is watched only during an active unpaused walk; pausing the walk stops the GPS watch, and leaving the Walk tab clears it. GPS samples with accuracy worse than 60 metres are ignored, and route points are simplified to avoid recording tiny GPS jitter. The route is currently displayed in-memory during the active walk; it is not yet saved with session history.
 
