@@ -9,7 +9,7 @@ import {
 } from "./ui/mapcn";
 export type WalkPoint = { longitude: number; latitude: number };
 
-type Props = { location: WalkPoint | null; route: WalkPoint[] };
+type Props = { location: WalkPoint | null; route: WalkPoint[]; message: string };
 
 function FollowLocation({ location }: { location: WalkPoint | null }) {
   const { map, isLoaded } = useMap();
@@ -22,7 +22,7 @@ function FollowLocation({ location }: { location: WalkPoint | null }) {
   return null;
 }
 
-export function WalkMap({ location, route }: Props) {
+export function WalkMap({ location, route, message }: Props) {
   const coordinates = route.length > 1
     ? route.map((point) => [point.longitude, point.latitude] as [number, number])
     : [];
@@ -55,8 +55,8 @@ export function WalkMap({ location, route }: Props) {
       {!location && (
         <div className="map-empty-overlay">
           <span className="map-pin">⌖</span>
-          <b>Finding your location</b>
-          <small>Allow location access to see your walk on the map.</small>
+          <b>{message.startsWith("Requesting") ? "Finding your location" : "Map unavailable"}</b>
+          <small>{message}</small>
         </div>
       )}
     </div>
