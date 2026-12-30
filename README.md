@@ -10,7 +10,7 @@ A local-first Android walking companion. No account, backend, or AI service.
 - Phase 3 local persistence source: daily goal, alarms, selected tone URI, session history, snooze preference, onboarding state, and a date-keyed daily aggregate map are stored in browser local storage on the device.
 - Phase 3 progress logic: local-calendar date keys, replacement (not additive) daily aggregates, goal progress, and consecutive-day streak calculation are implemented in a pure domain module. Unit tests cover local date boundaries, duplicate-source-safe replacement semantics, missing/invalid totals, goal completion, and streak continuity.
 - Capacitor 9 app identity: `Chal Bhai` / `com.chalbhai.steps`.
-- Android 16 (API 36) minimum; compile and target SDK 36 in the current CI configuration.
+- Android 16 (API 36) minimum; compile SDK 37 with min SDK 36 and target SDK 36 (Android 16+ devices).
 - Kotlin alarm bridge source with exact-alarm permission checks and `setAlarmClock()` scheduling.
 - User-selectable alarm tone via the Android ringtone picker.
 - Foreground playback service, full-screen ringing activity, dismiss, and 15-minute snooze source.
@@ -19,7 +19,7 @@ A local-first Android walking companion. No account, backend, or AI service.
 - Terrain intelligence source: route elevation is fetched from Open-Meteo's elevation API using up to 60 sampled GPS coordinates; the Walk screen shows an approximate elevation profile, current sampled altitude, smoothed ascent/descent, and high/low points. Terrain requests are made during an active walk only; 90 m DEM resolution means short slopes and stairs may not be represented.
 - Mapcn walk map source: mapcn Map/MapMarker/MapRoute/MapControls components with five selectable OpenFreeMap styles (Dark, Liberty, Bright, Positron, Fiord), layered neon-glow route rendering, local MapLibre worker, and Capacitor/browser geolocation permission flow; GPS is only watched during an active unpaused walk.
 - Phase 4 Health Connect source: read-only `READ_STEPS` permission, availability/permission checks, explicit permission request, and local-day `StepsRecord.COUNT_TOTAL` aggregation are implemented in `HealthConnectPlugin.kt`. Aggregation has no `DataOrigin` filter so Health Connect can deduplicate and include eligible on-device and connected-device steps. No raw step records are summed.
-- Health Connect dependency is pinned to stable `androidx.health.connect:connect-client:1.1.0`; the generated app module also pins AndroidX Core/Core-KTX to `1.17.0` because Core `1.19.x` requires compile SDK 37, while this Android 16 baseline currently builds against API 36.
+- Health Connect dependency is pinned to stable `androidx.health.connect:connect-client:1.1.0`; the generated app module also pins AndroidX Core/Core-KTX to `1.17.0` because Core `1.19.x` requires compile SDK 37, while the app targets Android 16 (API 36) and compiles against API 37.
 - Known gaps: “Chal” on the native ringing screen does not yet launch the walk session; the current alarm UI schedules only the next occurrence rather than maintaining recurring schedules; the configured snooze duration is not yet passed to native Android; alarm playback timeout and OEM-specific behavior remain unverified.
 - Walk UI has a live GPS map and in-memory route trace, but the session step counter still has no live sensor input. Phase 4 Health Connect totals are only refreshed when the app opens or the user taps Refresh; no background refresh is implemented. If Health Connect is unavailable or permission is denied, the app currently has no all-day fallback sensor source. Goal progress and streaks are now wired to stored daily totals but remain zero until a source provides data.
 - Android platform generation/integration, compilation, and physical-device alarm verification are **pending**. Do not treat source presence as a working alarm.
@@ -47,7 +47,7 @@ npx cap sync android
 npx cap open android
 ```
 
-The setup script copies the Kotlin plugins, merges their manifest declarations, applies min, compile, and target SDK 36, adds the Health Connect SDK and coroutine dependencies, and pins AndroidX Core across all Android subprojects to the API-36-compatible 1.17.0 line. It is safe to run again after regenerating the Android platform.
+The setup script copies the Kotlin plugins, merges their manifest declarations, applies min, compile, and target SDK 36, adds the Health Connect SDK and coroutine dependencies, and pins AndroidX Core across all Android subprojects to the API-37-compatible 1.19.1 line. It is safe to run again after regenerating the Android platform.
 
 The `.github/workflows/android-build.yml` workflow performs this integration on a clean runner, runs unit tests, and attempts a debug APK build. The web build workflow also validates OpenUI package installation, TypeScript, and Vite bundling. A successful CI build still does not replace the required physical-phone alarm and Health Connect tests.
 
@@ -61,7 +61,7 @@ The `.github/workflows/android-build.yml` workflow performs this integration on 
 | 4. Health Connect steps | Read-only permission flow, availability checks, and local-day aggregate query source committed; no fallback sensor or background refresh yet | Not built, permission-flow tested, or device-tested |
 | 5. Live step sensor + foreground service | Not started | Not tested |
 | 6. Walk map | Mapcn map, GPS marker, and in-memory route trace implemented; route persistence and offline tiles are not implemented | Build verification pending; no physical-device GPS test |
-| 7. Accessibility, tests, release | Not started | Not tested |
+| 7. Accessibility, tests, release | Initial keyboard and screen-reader improvements committed (skip link, focus visibility, progress semantics, named weekday controls, current-tab state, reduced-motion and forced-colors support); full audit/release hardening remains | Unit tests and CI builds pending; manual assistive-technology audit not done |
 
 ## Health data and privacy
 
@@ -97,7 +97,7 @@ The `.github/workflows/android-build.yml` workflow performs this integration on 
 
 ## Verification log
 
-Latest GitHub Actions run: all 7 Vitest tests passed, the web production build passed, and Capacitor Android generation/native integration/sync passed. Android Kotlin compilation also passed, but `:app:checkDebugAarMetadata` failed because transitive AndroidX Core 1.19.1 requires compile SDK 37 while this app compiles against API 36. The setup script first pinned Core in the app module only; CI showed that Capacitor's library module also needs the constraint. The script now applies the Core/Core-KTX 1.17.0 resolution rule from the root Gradle project across all subprojects. The next CI run must verify that fix. No APK is available yet. No emulator, Health Connect permission/data test, UI test, or physical-device alarm test has been performed. Record exact device, OS build, permission state, and result here after testing.
+Latest GitHub Actions run: all 7 Vitest tests passed, the web production build passed, and Capacitor Android generation/native integration/sync passed. Android Kotlin compilation also passed, but `:app:checkDebugAarMetadata` failed because transitive AndroidX Core 1.19.1 requires compile SDK 37 while this app compiles against API 36. The setup script first pinned Core in the app module only; CI showed that Capacitor's library module also needs the constraint. A later build showed that Core 1.17.0 lacks the `PictureInPictureProvider` API required by Capacitor 9. The current setup uses Core/Core-KTX 1.19.1 across all subprojects and compiles against API 37 while retaining min/target API 36. The next CI run must verify this dependency alignment. No APK is available yet. No emulator, Health Connect permission/data test, UI test, or physical-device alarm test has been performed. Record exact device, OS build, permission state, and result here after testing.
 
 
 ## Walk map
@@ -111,3 +111,8 @@ OpenFreeMap permits commercial use and requires map attribution, which MapLibre 
 
 Mapcn installation reference: https://www.mapcn.dev/docs/installation
 OpenFreeMap usage and attribution: https://openfreemap.org/quick_start/
+
+
+## Accessibility work completed
+
+The app now includes a keyboard skip link, visible focus indicators, forced-colors focus styling, reduced-motion handling, semantic daily-goal progress, descriptive labels for repeat-day controls, and current-page state on the bottom navigation. This is an initial accessibility pass, not a substitute for manual TalkBack, keyboard-only, large-text, contrast, and real-device testing.
