@@ -26,7 +26,7 @@ async function findMainActivities(dir) {
   for (const entry of await readdir(dir, { withFileTypes: true })) {
     const full = path.join(dir, entry.name);
     if (entry.isDirectory()) found.push(...await findMainActivities(full));
-    else if (entry.isFile() && /^MainActivity\\.(kt|java)$/.test(entry.name)) found.push(full);
+    else if (entry.isFile() && /^MainActivity\.(kt|java)$/.test(entry.name)) found.push(full);
   }
   return found;
 }
