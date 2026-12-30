@@ -33,7 +33,6 @@ A local-first Android walking companion. No account, backend, or AI service.
 ```bash
 npm install
 npm run build
-npx cap add android
 ```
 
 The Android platform and native bridge integration are generated reproducibly:
