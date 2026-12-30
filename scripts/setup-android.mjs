@@ -1,8 +1,9 @@
-import { cp, mkdir, readFile, writeFile } from "node:fs/promises";
+import { cp, mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 
 const root = process.cwd();
 const nativeDir = path.join(root, "native/android");
+const appSrc = path.join(root, "android/app/src");
 const javaDir = path.join(root, "android/app/src/main/java/com/chalbhai/steps");
 
 await mkdir(javaDir, { recursive: true });
@@ -14,10 +15,25 @@ for (const name of [
   "AlarmPlaybackService.kt",
   "AlarmRingingActivity.kt",
   "HealthConnectPlugin.kt",
-  "MainActivity.kt",
 ]) {
   await cp(path.join(nativeDir, name), path.join(javaDir, name));
 }
+
+// Keep exactly one MainActivity source in the app source set. Capacitor
+// generates a starter activity; replace it rather than compiling two classes.
+async function findMainActivities(dir) {
+  const found = [];
+  for (const entry of await readdir(dir, { withFileTypes: true })) {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) found.push(...await findMainActivities(full));
+    else if (entry.isFile() && entry.name === "MainActivity.kt") found.push(full);
+  }
+  return found;
+}
+const activities = await findMainActivities(appSrc);
+const mainActivityPath = activities[0] ?? path.join(javaDir, "MainActivity.kt");
+for (const duplicate of activities.slice(1)) await rm(duplicate);
+await writeFile(mainActivityPath, await readFile(path.join(nativeDir, "MainActivity.kt"), "utf8"));
 
 const manifestPath = path.join(root, "android/app/src/main/AndroidManifest.xml");
 let manifest = await readFile(manifestPath, "utf8");
@@ -63,4 +79,4 @@ if (!gradle.includes("androidx.health.connect:connect-client")) {
   gradle = gradle.replace(dependencyBlock[0], dependencyBlock[0].replace(/\n\}/, "\n" + additions + "\n}"));
 }
 await writeFile(gradlePath, gradle);
-console.log("Android native plugins, manifest entries, SDK levels, and Health Connect dependencies integrated.");
+console.log("Android native plugins, one MainActivity, manifest entries, SDK levels, and Health Connect dependencies integrated.");
