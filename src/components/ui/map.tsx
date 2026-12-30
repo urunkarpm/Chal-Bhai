@@ -1,6 +1,9 @@
 import { useEffect, useRef } from "react";
 import maplibregl, { type Map as MapLibreMap, type Marker, type GeoJSONSource } from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
+import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url";
+
+maplibregl.setWorkerUrl(workerUrl);
 
 export type WalkPoint = { longitude: number; latitude: number };
 
@@ -19,7 +22,7 @@ export function Map({ location, route, onRecenter }: Props) {
     if (!host.current || mapRef.current) return;
     const map = new maplibregl.Map({
       container: host.current,
-      style: "https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json",
+      style: "https://tiles.openfreemap.org/styles/dark",
       center: [0, 20],
       zoom: 1.7,
       attributionControl: true,
@@ -98,6 +101,6 @@ export function Map({ location, route, onRecenter }: Props) {
   return <div className="walk-map-frame">
     <div className="walk-map" ref={host} role="img" aria-label="Map showing your current walking location and recorded route" />
     {!location && <div className="map-empty-overlay"><span className="map-pin">⌖</span><b>Finding your location</b><small>Allow location access to see your walk on the map.</small></div>}
-    <div className="map-attribution-note">© OpenStreetMap · © CARTO</div>
+    <div className="map-attribution-note">OpenFreeMap · © OpenMapTiles · © OpenStreetMap</div>
   </div>;
 }
