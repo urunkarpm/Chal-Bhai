@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import maplibregl, { type Map as MapLibreMap, type Marker } from "maplibre-gl";
+import maplibregl, { type Map as MapLibreMap, type Marker, type GeoJSONSource } from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 
 export type WalkPoint = { longitude: number; latitude: number };
@@ -80,7 +80,7 @@ export function Map({ location, route, onRecenter }: Props) {
     const map = mapRef.current;
     if (!map) return;
     const update = () => {
-      const source = map.getSource("walk-route") as maplibregl.GeoJSONSource | undefined;
+      const source = map.getSource("walk-route") as GeoJSONSource | undefined;
       if (!source) return;
       source.setData({
         type: "Feature",
