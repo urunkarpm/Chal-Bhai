@@ -26,14 +26,13 @@ async function findMainActivities(dir) {
   for (const entry of await readdir(dir, { withFileTypes: true })) {
     const full = path.join(dir, entry.name);
     if (entry.isDirectory()) found.push(...await findMainActivities(full));
-    else if (entry.isFile() && entry.name === "MainActivity.kt") found.push(full);
+    else if (entry.isFile() && /^MainActivity\\.(kt|java)$/.test(entry.name)) found.push(full);
   }
   return found;
 }
 const activities = await findMainActivities(appSrc);
-const mainActivityPath = activities[0] ?? path.join(javaDir, "MainActivity.kt");
-for (const duplicate of activities.slice(1)) await rm(duplicate);
-await writeFile(mainActivityPath, await readFile(path.join(nativeDir, "MainActivity.kt"), "utf8"));
+for (const generatedActivity of activities) await rm(generatedActivity);
+await writeFile(path.join(javaDir, "MainActivity.kt"), await readFile(path.join(nativeDir, "MainActivity.kt"), "utf8"));
 
 const manifestPath = path.join(root, "android/app/src/main/AndroidManifest.xml");
 let manifest = await readFile(manifestPath, "utf8");
