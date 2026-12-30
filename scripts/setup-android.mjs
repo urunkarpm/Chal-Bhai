@@ -80,11 +80,11 @@ if (!gradle.includes("androidx.health.connect:connect-client")) {
 await writeFile(gradlePath, gradle);
 
 // Capacitor currently selects AndroidX Core 1.19.x transitively, which requires
-// compile SDK 37. Keep Core on the API-36-compatible 1.17 line for this build.
+// compile SDK 37. Keep Core on the API-37-compatible 1.19.1 line for this build.
 const corePin = [
   "configurations.configureEach {",
   "    resolutionStrategy.force(",
-  "        \"androidx.core:core:1.17.0\",",
+  "        \"androidx.core:core:1.19.1\",",
   "        \"androidx.core:core-ktx:1.19.1\"",
   "    )",
   "}",
@@ -102,12 +102,12 @@ const rootCorePin = [
   "",
   "allprojects {",
   "    configurations.configureEach {",
-  '        resolutionStrategy.force("androidx.core:core:1.17.0", "androidx.core:core-ktx:1.19.1")',
+  '        resolutionStrategy.force("androidx.core:core:1.19.1", "androidx.core:core-ktx:1.19.1")',
   "    }",
   "}",
   ""
 ].join("\n");
-if (!rootGradle.includes("androidx.core:core-ktx:1.17.0")) {
+if (!rootGradle.includes("androidx.core:core-ktx:1.19.1")) {
   rootGradle = rootGradle.replace(/\s*$/, "") + rootCorePin;
   await writeFile(rootGradlePath, rootGradle);
 }
