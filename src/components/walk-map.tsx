@@ -7,7 +7,7 @@ import {
   MarkerContent,
   useMap,
 } from "./ui/mapcn";
-import type { WalkPoint } from "./ui/map";
+export type WalkPoint = { longitude: number; latitude: number };
 
 type Props = { location: WalkPoint | null; route: WalkPoint[] };
 
