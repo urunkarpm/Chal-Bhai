@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { LocateFixed } from "lucide-react";
 import {
   Map as MapcnMap,
   MapControls,
@@ -30,6 +31,21 @@ function FollowLocation({ location }: { location: WalkPoint | null }) {
   return null;
 }
 
+function RecenterButton({ location }: { location: WalkPoint | null }) {
+  const { map, isLoaded } = useMap();
+  return (
+    <button type="button" className="walk-map-recenter" aria-label="Recenter map on my location"
+      title={location ? "Recenter on my location" : "Waiting for your location"}
+      disabled={!map || !isLoaded || !location}
+      onClick={() => {
+        if (!map || !location) return;
+        map.flyTo({ center: [location.longitude, location.latitude], zoom: 16, duration: 900 });
+      }}>
+      <LocateFixed size={18} aria-hidden="true" />
+    </button>
+  );
+}
+
 export function WalkMap({ location, route, message, theme }: Props) {
   const coordinates = route.length > 1
     ? route.map((point) => [point.longitude, point.latitude] as [number, number])
@@ -45,6 +61,7 @@ export function WalkMap({ location, route, message, theme }: Props) {
         attributionControl={{ compact: true }}
       >
         <MapControls position="top-right" showZoom showCompass />
+        <RecenterButton location={location} />
         <FollowLocation location={location} />
         {coordinates.length > 1 && (
           <>
