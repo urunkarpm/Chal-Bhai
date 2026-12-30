@@ -17,7 +17,7 @@ export function haversineMetres(a: WalkPoint, b: WalkPoint): number {
 export function deriveSpeedKmh(previous: GpsFix, current: GpsFix): number | null {
   const elapsedSeconds = (current.timestamp - previous.timestamp) / 1000;
   if (elapsedSeconds < 1.5 || elapsedSeconds > 20) return null;
-  if (previous.accuracy > 35 || current.accuracy > 35) return null;
+  if (previous.accuracy > 60 || current.accuracy > 60) return null;
   const metres = haversineMetres(previous, current);
   // A tiny GPS drift is treated as stationary; implausible jumps are discarded.
   if (metres < 2) return 0;
