@@ -9,7 +9,7 @@ A local-first Android walking companion. No account, backend, or AI service.
 - Phase 3 local persistence source: daily goal, alarms, selected tone URI, session history, snooze preference, onboarding state, and a date-keyed daily aggregate map are stored in browser local storage on the device.
 - Phase 3 progress logic: local-calendar date keys, replacement (not additive) daily aggregates, goal progress, and consecutive-day streak calculation are implemented in a pure domain module. Unit tests cover local date boundaries, duplicate-source-safe replacement semantics, missing/invalid totals, goal completion, and streak continuity.
 - Capacitor 9 app identity: `Chal Bhai` / `com.chalbhai.steps`.
-- Android 16 (API 36) minimum; target SDK 37 (Android 17) using Capacitor 9.
+- Android 16 (API 36) minimum; compile and target SDK 36 in the current CI configuration.
 - Kotlin alarm bridge source with exact-alarm permission checks and `setAlarmClock()` scheduling.
 - User-selectable alarm tone via the Android ringtone picker.
 - Foreground playback service, full-screen ringing activity, dismiss, and 15-minute snooze source.
@@ -25,7 +25,7 @@ A local-first Android walking companion. No account, backend, or AI service.
 
 - Node.js 24+
 - Android Studio 2026.1.4 or newer
-- Android SDK Platform 36+ (install 37 to build with the current Capacitor 9 target)
+- Android SDK Platform 36 and Build Tools 36
 - A physical Android 16+ phone for alarm validation
 
 ## Setup
@@ -44,7 +44,7 @@ npx cap sync android
 npx cap open android
 ```
 
-The setup script copies the Kotlin plugins, merges their manifest declarations, applies min SDK 36 / compile and target SDK 37, and adds the Health Connect SDK and coroutine dependencies. It is safe to run again after regenerating the Android platform.
+The setup script copies the Kotlin plugins, merges their manifest declarations, applies min, compile, and target SDK 36, and adds the Health Connect SDK and coroutine dependencies. It is safe to run again after regenerating the Android platform.
 
 The `.github/workflows/android-build.yml` workflow performs this integration on a clean runner, runs unit tests, and attempts a debug APK build. A successful CI build still does not replace the required physical-phone alarm and Health Connect tests.
 
@@ -78,11 +78,11 @@ The `.github/workflows/android-build.yml` workflow performs this integration on 
 
 | Component | Selected version | Notes |
 | --- | --- | --- |
-| Capacitor | 9.x | Current major supports Android target API 37. |
+| Capacitor | 9.x | Current major; Android build currently targets API 36. |
 | Android min SDK | 36 | Product requirement: Android 16+. |
-| Android target SDK | 37 | Capacitor 9 target. |
+| Android target SDK | 36 | Android 16 baseline for current build configuration. |
 | Node.js | 24+ | Capacitor 9 requirement. |
 
 ## Verification log
 
-No dependency install, TypeScript build, Vitest run, Android Gradle build, emulator run, Health Connect permission/data test, UI test, or physical-device alarm test has been run in this environment. Network access to clone/install dependencies was unavailable. Record exact device, OS build, permission state, and result here after testing.
+GitHub Actions has successfully installed dependencies, run Vitest, built the web assets, generated the Capacitor Android project, integrated native sources, and synced Capacitor. The Android Gradle assemble step is still pending/under observation. No emulator, Health Connect permission/data test, UI test, or physical-device alarm test has been performed. Record exact device, OS build, permission state, and result here after testing.
