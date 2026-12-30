@@ -90,3 +90,13 @@ The `.github/workflows/android-build.yml` workflow performs this integration on 
 ## Verification log
 
 Latest GitHub Actions run: all 7 Vitest tests passed, the web production build passed, and Capacitor Android generation/native integration/sync passed. Android Kotlin compilation also passed, but `:app:checkDebugAarMetadata` failed because transitive AndroidX Core 1.19.1 requires compile SDK 37 while this app compiles against API 36. The setup script first pinned Core in the app module only; CI showed that Capacitor's library module also needs the constraint. The script now applies the Core/Core-KTX 1.17.0 resolution rule from the root Gradle project across all subprojects. The next CI run must verify that fix. No APK is available yet. No emulator, Health Connect permission/data test, UI test, or physical-device alarm test has been performed. Record exact device, OS build, permission state, and result here after testing.
+
+
+## Walk map
+
+The Walk tab uses the mapcn MapLibre component source with a dark OpenFreeMap basemap. Location permission is requested only while a walk is active; pausing the walk stops the GPS watch, and leaving the Walk tab clears it. GPS samples with accuracy worse than 60 metres are ignored, and route points are simplified to avoid recording tiny GPS jitter. The route is currently displayed in-memory during the active walk; it is not yet saved with session history.
+
+OpenFreeMap permits commercial use and requires map attribution, which MapLibre displays on the map. Map tiles require an internet connection; step tracking should remain independent of map availability.
+
+Mapcn installation reference: https://www.mapcn.dev/docs/installation
+OpenFreeMap usage and attribution: https://openfreemap.org/quick_start/
