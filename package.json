@@ -22,7 +22,10 @@
     "zustand": "^4.5.5",
     "zod": "^4.0.0",
     "maplibre-gl": "^5.6.1",
-    "@capacitor/geolocation": "^9.0.1"
+    "@capacitor/geolocation": "^9.0.1",
+    "lucide-react": "^0.577.0",
+    "clsx": "^2.1.1",
+    "tailwind-merge": "^3.3.1"
   },
   "devDependencies": {
     "@capacitor/cli": "^9.0.0",
@@ -31,6 +34,9 @@
     "@vitejs/plugin-react": "^5.0.0",
     "typescript": "~5.9.3",
     "vite": "^7.1.0",
-    "vitest": "^3.2.4"
+    "vitest": "^3.2.4",
+    "tailwindcss": "^4.1.18",
+    "@tailwindcss/vite": "^4.1.18",
+    "@types/geojson": "^7946.0.16"
   }
 }
