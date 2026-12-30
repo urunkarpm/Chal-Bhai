@@ -116,3 +116,8 @@ OpenFreeMap usage and attribution: https://openfreemap.org/quick_start/
 ## Accessibility work completed
 
 The app now includes a keyboard skip link, visible focus indicators, forced-colors focus styling, reduced-motion handling, semantic daily-goal progress, descriptive labels for repeat-day controls, and current-page state on the bottom navigation. This is an initial accessibility pass, not a substitute for manual TalkBack, keyboard-only, large-text, contrast, and real-device testing.
+
+
+## Live walking speed graph
+
+The Walk screen includes a compact GPS-derived speed chart with current pace, session average, and peak speed. It samples reliable location fixes, smooths short-term variation, ignores low-quality or implausible jumps, and keeps a rolling chart history in memory for the active walk. Speed is an estimate from GPS movement, not a calibrated running sensor; it may be unavailable indoors or when location accuracy is poor. Pausing a walk also pauses GPS speed sampling.
