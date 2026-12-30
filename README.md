@@ -15,8 +15,10 @@ A local-first Android walking companion. No account, backend, or AI service.
 - Foreground playback service, full-screen ringing activity, dismiss, and 15-minute snooze source.
 - Local alarm registry with restoration after reboot, app replacement, clock/time-zone changes, and exact-alarm permission grant; snoozes use the same registry.
 - Selected ringtone URI is stored locally by the native plugin and reused when a schedule omits a tone URI.
+- Phase 4 Health Connect source: read-only `READ_STEPS` permission, availability/permission checks, explicit permission request, and local-day `StepsRecord.COUNT_TOTAL` aggregation are implemented in `HealthConnectPlugin.kt`. Aggregation has no `DataOrigin` filter so Health Connect can deduplicate and include eligible on-device and connected-device steps. No raw step records are summed.
+- Health Connect dependency is pinned to stable `androidx.health.connect:connect-client:1.1.0`; add the dependency snippet and coroutine runtime dependency to the generated Android module as documented below.
 - Known gaps: “Chal” on the native ringing screen does not yet launch the walk session; the current alarm UI schedules only the next occurrence rather than maintaining recurring schedules; the configured snooze duration is not yet passed to native Android; alarm playback timeout and OEM-specific behavior remain unverified.
-- Walk UI currently has a session timer and controls but no live sensor input. Step totals are placeholder zeroes until the native step/Health Connect phase is integrated. Goal progress and streaks are not yet connected to a real daily step source.
+- Walk UI currently has a session timer and controls but no live sensor input. Phase 4 Health Connect totals are only refreshed when the app opens or the user taps Refresh; no background refresh is implemented. If Health Connect is unavailable or permission is denied, the app currently has no all-day fallback sensor source. Goal progress and streaks are now wired to stored daily totals but remain zero until a source provides data.
 - Android platform generation/integration, compilation, and physical-device alarm verification are **pending**. Do not treat source presence as a working alarm.
 
 ## Requirements
@@ -34,7 +36,7 @@ npm run build
 npx cap add android
 ```
 
-After generating the Android platform, copy all Kotlin files from `native/android/` into `android/app/src/main/java/com/chalbhai/steps/`. Merge `AndroidManifest.snippet.xml` into the generated manifest. This includes the boot receiver and the `RECEIVE_BOOT_COMPLETED` permission for alarm restoration. Apply the SDK values from `variables.gradle.snippet` to `android/variables.gradle` (minimum 36, compile/target 37). Replace the generated `MainActivity.kt` with the supplied one so `AlarmPlugin` is registered. Then:
+After generating the Android platform, copy all Kotlin files from `native/android/` into `android/app/src/main/java/com/chalbhai/steps/`. Merge `AndroidManifest.snippet.xml` into the generated manifest. This includes the Health Connect `READ_STEPS` permission and provider package query, plus the boot receiver and `RECEIVE_BOOT_COMPLETED` permission for alarm restoration. Apply the SDK values from `variables.gradle.snippet` to `android/variables.gradle` (minimum 36, compile/target 37). Add the dependencies from `health-connect-dependencies.gradle.snippet` to the module-level `android/app/build.gradle` dependencies block (Google Maven must be configured). Replace the generated `MainActivity.kt` with the supplied one so both native plugins are registered. Then:
 
 ```bash
 npx cap sync android
@@ -50,7 +52,16 @@ npx cap open android
 | 1. Project setup + alarm plugin | Scaffold and native alarm source committed; integration gaps listed above | Not built or device-tested |
 | 2. Theme + screens | Onboarding, home, alarms, walk, result, settings source committed | Not built or UI-tested |
 | 3. Local storage + goal + streak | Local persistence plus daily-total/progress/streak domain logic and unit tests committed; daily totals are not yet populated by a real sensor or Health Connect source | Tests authored but not run; build not verified |
-| 4–7 | Not started | Not tested |
+| 4. Health Connect steps | Read-only permission flow, availability checks, and local-day aggregate query source committed; no fallback sensor or background refresh yet | Not built, permission-flow tested, or device-tested |
+| 5–7 | Not started | Not tested |
+
+## Health data and privacy
+
+- Chal Bhai requests read-only access to the Health Connect Steps data type. It does not write health records.
+- Daily step totals are requested as an aggregate for the device's current local calendar day. Health Connect's aggregate API handles overlapping source records; the app must not sum raw records from phone, watch, or ring sources.
+- Health Connect permission can be revoked by the user at any time. The app checks the grant before each read and must handle denial/unavailability without blocking walking or alarms.
+- Step totals and app settings are stored locally in app storage. No account or app backend is used.
+- Health Connect on-device step tracking is available on Android 14+ with SDK Extension 20+ after an app receives `READ_STEPS`; Android 16+ devices still need a compatible Health Connect provider/extension. See the official [step tracking guide](https://developer.android.com/health-and-fitness/health-connect/features/steps).
 
 ## Alarm behavior planned
 
@@ -71,4 +82,4 @@ npx cap open android
 
 ## Verification log
 
-No dependency install, TypeScript build, Vitest run, Android Gradle build, emulator run, UI test, or physical-device alarm test has been run in this environment. Network access to clone/install dependencies was unavailable. Record exact device, OS build, permission state, and result here after testing.
+No dependency install, TypeScript build, Vitest run, Android Gradle build, emulator run, Health Connect permission/data test, UI test, or physical-device alarm test has been run in this environment. Network access to clone/install dependencies was unavailable. Record exact device, OS build, permission state, and result here after testing.
