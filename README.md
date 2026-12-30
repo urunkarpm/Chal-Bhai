@@ -16,7 +16,7 @@ A local-first Android walking companion. No account, backend, or AI service.
 - Local alarm registry with restoration after reboot, app replacement, clock/time-zone changes, and exact-alarm permission grant; snoozes use the same registry.
 - Selected ringtone URI is stored locally by the native plugin and reused when a schedule omits a tone URI.
 - Phase 4 Health Connect source: read-only `READ_STEPS` permission, availability/permission checks, explicit permission request, and local-day `StepsRecord.COUNT_TOTAL` aggregation are implemented in `HealthConnectPlugin.kt`. Aggregation has no `DataOrigin` filter so Health Connect can deduplicate and include eligible on-device and connected-device steps. No raw step records are summed.
-- Health Connect dependency is pinned to stable `androidx.health.connect:connect-client:1.1.0`; add the dependency snippet and coroutine runtime dependency to the generated Android module as documented below.
+- Health Connect dependency is pinned to stable `androidx.health.connect:connect-client:1.1.0`; the generated app module also pins AndroidX Core/Core-KTX to `1.17.0` because Core `1.19.x` requires compile SDK 37, while this Android 16 baseline currently builds against API 36.
 - Known gaps: “Chal” on the native ringing screen does not yet launch the walk session; the current alarm UI schedules only the next occurrence rather than maintaining recurring schedules; the configured snooze duration is not yet passed to native Android; alarm playback timeout and OEM-specific behavior remain unverified.
 - Walk UI currently has a session timer and controls but no live sensor input. Phase 4 Health Connect totals are only refreshed when the app opens or the user taps Refresh; no background refresh is implemented. If Health Connect is unavailable or permission is denied, the app currently has no all-day fallback sensor source. Goal progress and streaks are now wired to stored daily totals but remain zero until a source provides data.
 - Android platform generation/integration, compilation, and physical-device alarm verification are **pending**. Do not treat source presence as a working alarm.
@@ -44,7 +44,7 @@ npx cap sync android
 npx cap open android
 ```
 
-The setup script copies the Kotlin plugins, merges their manifest declarations, applies min, compile, and target SDK 36, and adds the Health Connect SDK and coroutine dependencies. It is safe to run again after regenerating the Android platform.
+The setup script copies the Kotlin plugins, merges their manifest declarations, applies min, compile, and target SDK 36, adds the Health Connect SDK and coroutine dependencies, and pins AndroidX Core to the API-36-compatible 1.17.0 line. It is safe to run again after regenerating the Android platform.
 
 The `.github/workflows/android-build.yml` workflow performs this integration on a clean runner, runs unit tests, and attempts a debug APK build. A successful CI build still does not replace the required physical-phone alarm and Health Connect tests.
 
@@ -54,7 +54,7 @@ The `.github/workflows/android-build.yml` workflow performs this integration on 
 | --- | --- | --- |
 | 1. Project setup + alarm plugin | Scaffold and native alarm source committed; integration gaps listed above | Not built or device-tested |
 | 2. Theme + screens | Onboarding, home, alarms, walk, result, settings source committed | Not built or UI-tested |
-| 3. Local storage + goal + streak | Local persistence plus daily-total/progress/streak domain logic and unit tests committed; daily totals are not yet populated by a real sensor or Health Connect source | Tests authored but not run; build not verified |
+| 3. Local storage + goal + streak | Local persistence plus daily-total/progress/streak domain logic and unit tests committed; daily totals are not yet populated by a real sensor or Health Connect source | 7 unit tests passed in GitHub Actions |
 | 4. Health Connect steps | Read-only permission flow, availability checks, and local-day aggregate query source committed; no fallback sensor or background refresh yet | Not built, permission-flow tested, or device-tested |
 | 5–7 | Not started | Not tested |
 
@@ -85,4 +85,4 @@ The `.github/workflows/android-build.yml` workflow performs this integration on 
 
 ## Verification log
 
-GitHub Actions has successfully installed dependencies, run Vitest, built the web assets, generated the Capacitor Android project, integrated native sources, and synced Capacitor. The Android Gradle assemble step is still pending/under observation. No emulator, Health Connect permission/data test, UI test, or physical-device alarm test has been performed. Record exact device, OS build, permission state, and result here after testing.
+Latest GitHub Actions run: all 7 Vitest tests passed, the web production build passed, and Capacitor Android generation/native integration/sync passed. Android Kotlin compilation also passed, but `:app:checkDebugAarMetadata` failed because transitive AndroidX Core 1.19.1 requires compile SDK 37 while this app compiles against API 36. The setup script now pins Core/Core-KTX 1.17.0; the next CI run must verify that fix. No APK is available yet. No emulator, Health Connect permission/data test, UI test, or physical-device alarm test has been performed. Record exact device, OS build, permission state, and result here after testing.
