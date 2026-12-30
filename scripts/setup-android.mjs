@@ -44,7 +44,7 @@ await writeFile(manifestPath, manifest);
 
 const variablesPath = path.join(root, "android/variables.gradle");
 let variables = await readFile(variablesPath, "utf8");
-for (const [key, value] of Object.entries({ minSdkVersion: 36, compileSdkVersion: 37, targetSdkVersion: 37 })) {
+for (const [key, value] of Object.entries({ minSdkVersion: 36, compileSdkVersion: 36, targetSdkVersion: 36 })) {
   const pattern = new RegExp("(\\b" + key + "\\s*=\\s*)\\d+");
   if (pattern.test(variables)) variables = variables.replace(pattern, "$1" + value);
   else throw new Error("Could not find " + key + " in android/variables.gradle");
