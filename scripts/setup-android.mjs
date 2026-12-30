@@ -91,7 +91,7 @@ const corePin = [
   ""
 ].join("\n");
 if (!gradle.includes("androidx.core:core:1.17.0")) {
-  gradle = gradle.replace(/\\s*$/, "\\n") + "\\n" + corePin;
+  gradle = gradle.replace(/\s*$/, "\n") + "\n" + corePin;
   await writeFile(gradlePath, gradle);
 }
 console.log("Android native plugins, one MainActivity, manifest entries, SDK levels, Health Connect dependencies, and API-36-compatible AndroidX Core integrated.");
