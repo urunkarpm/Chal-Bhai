@@ -1,0 +1,49 @@
+package com.chalbhai.steps
+
+import android.app.Activity
+import android.os.Bundle
+import android.view.Gravity
+import android.view.WindowManager
+import android.widget.Button
+import android.widget.LinearLayout
+import android.widget.TextView
+
+class AlarmRingingActivity : Activity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O_MR1) {
+            setShowWhenLocked(true)
+            setTurnScreenOn(true)
+        } else {
+            @Suppress("DEPRECATION")
+            window.addFlags(WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED or WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON)
+        }
+        val title = intent.getStringExtra("title") ?: "Chal bhai, walk ka time!"
+        val body = intent.getStringExtra("body") ?: "Time for a walk."
+        val layout = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER
+            setPadding(40, 48, 40, 48)
+            setBackgroundColor(android.graphics.Color.rgb(7, 9, 15))
+        }
+        layout.addView(TextView(this).apply {
+            text = title; textSize = 28f; setTextColor(android.graphics.Color.WHITE); gravity = Gravity.CENTER
+        })
+        layout.addView(TextView(this).apply {
+            text = body; textSize = 16f; setTextColor(android.graphics.Color.LTGRAY); gravity = Gravity.CENTER
+            setPadding(0, 20, 0, 32)
+        })
+        layout.addView(Button(this).apply {
+            text = "Chal"; setOnClickListener { finishAndDismiss() }
+        })
+        layout.addView(Button(this).apply {
+            text = "Baad mein"; setOnClickListener { finishAndDismiss() }
+        })
+        setContentView(layout)
+    }
+
+    private fun finishAndDismiss() {
+        stopService(android.content.Intent(this, AlarmPlaybackService::class.java))
+        finish()
+    }
+}
