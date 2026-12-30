@@ -57,27 +57,20 @@ class AlarmRingingActivity : Activity() {
     private fun snoozeAlarm() {
         val source = alarmIntent ?: intent
         val id = source.getIntExtra("alarmId", 0)
-        val next = Intent(this, AlarmReceiver::class.java).apply {
-            putExtra("alarmId", id)
-            putExtra("title", source.getStringExtra("title") ?: "Chal bhai, walk ka time!")
-            putExtra("body", source.getStringExtra("body") ?: "Time for a walk.")
-            putExtra("toneUri", source.getStringExtra("toneUri"))
-        }
-        val pending = PendingIntent.getBroadcast(
-            this, id, next,
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-        )
-        val show = PendingIntent.getActivity(
-            this, id + 100000, Intent(this, MainActivity::class.java),
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-        )
         val at = System.currentTimeMillis() + 15 * 60 * 1000L
         val manager = getSystemService(Context.ALARM_SERVICE) as AlarmManager
         if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S && !manager.canScheduleExactAlarms()) {
             dismissAlarm()
             return
         }
-        manager.setAlarmClock(AlarmManager.AlarmClockInfo(at, show), pending)
+        AlarmStore.schedule(
+            this,
+            id,
+            at,
+            source.getStringExtra("title") ?: "Chal bhai, walk ka time!",
+            source.getStringExtra("body") ?: "Time for a walk.",
+            source.getStringExtra("toneUri")
+        )
         dismissAlarm()
     }
 }
