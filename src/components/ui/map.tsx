@@ -1,9 +1,9 @@
 import { useEffect, useRef } from "react";
-import maplibregl, { type Map as MapLibreMap, type Marker, type GeoJSONSource } from "maplibre-gl";
+import maplibregl, { setWorkerUrl, type Map as MapLibreMap, type Marker, type GeoJSONSource } from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url";
 
-maplibregl.setWorkerUrl(workerUrl);
+setWorkerUrl(workerUrl);
 
 export type WalkPoint = { longitude: number; latitude: number };
 
