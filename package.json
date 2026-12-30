@@ -21,7 +21,8 @@
     "@openuidev/react-headless": "0.20.8",
     "zustand": "^4.5.5",
     "zod": "^4.0.0",
-    "maplibre-gl": "^5.6.1"
+    "maplibre-gl": "^5.6.1",
+    "@capacitor/geolocation": "^7.1.5"
   },
   "devDependencies": {
     "@capacitor/cli": "^9.0.0",
