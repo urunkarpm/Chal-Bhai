@@ -1,61 +1,39 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { AlarmBridge } from "./native/alarm";
 
-export default function App() {
-  const [status, setStatus] = useState("Alarm setup is ready for device testing.");
-  const [tone, setTone] = useState<string | null>(null);
+type Alarm={id:number,time:string,days:number[],enabled:boolean};
+type Session={id:number,steps:number,minutes:number};
+type Data={goal:number,alarms:Alarm[],sessions:Session[],streak:number,tone:string|null,done:boolean};
+const KEY="chal-bhai-local-v1";
+const empty:Data={goal:6000,alarms:[],sessions:[],streak:0,tone:null,done:false};
+const load=():Data=>{try{return {...empty,...JSON.parse(localStorage.getItem(KEY)||"{}")};}catch{return empty;}};
+const weekdays=["S","M","T","W","T","F","S"];
+const repeat=(d:number[])=>d.length===7?"Every day":d.length?d.map(x=>["Sun","Mon","Tue","Wed","Thu","Fri","Sat"][x]).join(", "):"No repeat";
+const displayTime=(t:string)=>{const [h,m]=t.split(":").map(Number);return new Date(2000,0,1,h,m).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"});};
 
-  async function chooseTone() {
-    try {
-      const result = await AlarmBridge.pickTone();
-      setTone(result.uri ?? null);
-      setStatus(result.title ? `Selected tone: ${result.title}` : "Tone selection cancelled.");
-    } catch (error) {
-      setStatus(error instanceof Error ? error.message : "Could not open tone picker.");
-    }
-  }
-
-  async function testAlarm() {
-    try {
-      const permission = await AlarmBridge.getAlarmPermission();
-      if (!permission.granted) {
-        setStatus("Allow exact alarms in Android Settings before scheduling a test.");
-        await AlarmBridge.openAlarmPermissionSettings();
-        return;
-      }
-      await AlarmBridge.schedule({
-        id: 9001,
-        triggerAt: Date.now() + 60_000,
-        title: "Chal bhai, walk ka time!",
-        body: "Time for a quick walk.",
-        toneUri: tone ?? undefined
-      });
-      setStatus("Test alarm scheduled for one minute from now. Keep this phone nearby.");
-    } catch (error) {
-      setStatus(error instanceof Error ? error.message : "Could not schedule test alarm.");
-    }
-  }
-
-  return (
-    <main className="shell">
-      <div className="eyebrow">CHAL BHAI <span>•</span> PHASE 1</div>
-      <section className="hero">
-        <div className="orb" aria-hidden="true">↗</div>
-        <p className="kicker">SMALL STEPS. BIG ENERGY.</p>
-        <h1>Ready when<br /><em>you are.</em></h1>
-        <p className="sub">Your walking habit starts with one reminder.</p>
-      </section>
-      <section className="panel" aria-labelledby="alarm-heading">
-        <div className="panel-head">
-          <div><p className="kicker">PERSONALIZE</p><h2 id="alarm-heading">Your alarm tone</h2></div>
-          <span className="sound-icon" aria-hidden="true">♫</span>
-        </div>
-        <p className="muted">{tone ? "A custom device tone is selected." : "Choose any ringtone available on your phone."}</p>
-        <button className="secondary" onClick={chooseTone}>Choose my tone</button>
-        <button className="primary" onClick={testAlarm}>Schedule 1-minute test alarm <span>↗</span></button>
-        <p className="status" role="status" aria-live="polite">{status}</p>
-      </section>
-      <footer>LOCAL BY DESIGN <span>•</span> NO ACCOUNT NEEDED</footer>
-    </main>
-  );
+export default function App(){
+ const [data,setData]=useState<Data>(load),[screen,setScreen]=useState(load().done?"home":"onboarding");
+ const [status,setStatus]=useState(""),[time,setTime]=useState("18:30"),[days,setDays]=useState([0,1,2,3,4,5,6]),[edit,setEdit]=useState<Alarm|null>(null);
+ const [goal,setGoal]=useState(String(data.goal)),[steps,setSteps]=useState(0),[walk,setWalk]=useState(0),[seconds,setSeconds]=useState(0),[running,setRunning]=useState(false),[paused,setPaused]=useState(false);
+ useEffect(()=>{localStorage.setItem(KEY,JSON.stringify(data));},[data]);
+ useEffect(()=>{if(!running||paused)return;const id=setInterval(()=>setSeconds(s=>s+1),1000);return()=>clearInterval(id);},[running,paused]);
+ const patch=(p:Partial<Data>)=>setData(d=>({...d,...p}));
+ async function pickTone(){try{const r=await AlarmBridge.pickTone();if(r.uri)patch({tone:r.uri});setStatus(r.title?"Tone selected: "+r.title:"Tone picker closed.");}catch(e){setStatus(e instanceof Error?e.message:"Android alarm plugin unavailable.");}}
+ async function schedule(a:Alarm){try{const [h,m]=a.time.split(":").map(Number),d=new Date();d.setHours(h,m,0,0);if(d<=new Date())d.setDate(d.getDate()+1);await AlarmBridge.schedule({id:a.id,triggerAt:d.getTime(),title:"Chal bhai, walk ka time!",body:"Time for a walk.",toneUri:data.tone||undefined});setStatus("Alarm scheduled on this device.");}catch(e){setStatus(e instanceof Error?e.message:"Native Android alarm integration is required.");}}
+ async function saveAlarm(){const a={id:edit?.id||Date.now(),time,days,enabled:true};patch({alarms:edit?data.alarms.map(x=>x.id===a.id?a:x):[...data.alarms,a]});await schedule(a);setEdit(null);}
+ async function toggle(a:Alarm){const b={...a,enabled:!a.enabled};patch({alarms:data.alarms.map(x=>x.id===a.id?b:x)});try{if(b.enabled)await schedule(b);else await AlarmBridge.cancel({id:a.id});}catch{setStatus("Alarm state saved locally; Android integration is pending.");}}
+ function start(){setWalk(0);setSeconds(0);setRunning(true);setPaused(false);setScreen("walk");}
+ function stop(){setRunning(false);patch({sessions:[{id:Date.now(),steps:walk,minutes:Math.max(1,Math.round(seconds/60))},...data.sessions]});setScreen("result");}
+ function clear(){localStorage.removeItem(KEY);setData(empty);setScreen("onboarding");setStatus("All local app data cleared.");}
+ const last=data.sessions[0],duration=String(Math.floor(seconds/60)).padStart(2,"0")+":"+String(seconds%60).padStart(2,"0");
+ return <main className="app-shell">
+ <header className="topbar"><button className="brand" onClick={()=>setScreen("home")}><span className="brand-mark">↗</span> CHAL BHAI</button><span className="local-pill">● LOCAL ONLY</span></header>
+ {screen==="onboarding"&&<section className="page"><p className="kicker">YOUR DAILY WALKING BUDDY</p><h1>Chhote steps.<br/><em>Badi energy.</em></h1><p className="muted">A simple nudge to get moving, one day at a time.</p><div className="glass setting-box"><label>YOUR DAILY GOAL<input type="number" value={goal} min="1000" max="50000" step="500" onChange={e=>setGoal(e.target.value)}/></label><p className="hint">Your settings stay on this device.</p></div><button className="primary" onClick={()=>{patch({goal:Math.max(1000,Number(goal)||6000),done:true});setScreen("home");}}>Let’s go ↗</button></section>}
+ {screen==="home"&&<><section className="welcome"><p className="kicker">TODAY IS YOURS</p><h1>Chal bhai,<br/><em>let’s move.</em></h1><p className="muted">Every step counts. Keep your streak alive.</p></section><section className="glass progress-card"><div className="ring-wrap"><svg viewBox="0 0 220 220" role="img" aria-label={steps+" of "+data.goal+" steps"}><circle cx="110" cy="110" r="92" className="ring-track"/><circle cx="110" cy="110" r="92" className="ring-value" strokeDasharray="578" strokeDashoffset={578*(1-Math.min(steps/data.goal,1))} transform="rotate(-90 110 110)"/></svg><div className="ring-copy"><strong>{steps.toLocaleString()}</strong><span>STEPS TODAY</span></div></div><div className="remaining">{Math.max(0,data.goal-steps).toLocaleString()} steps baaki</div><div className="progress-track"><div style={{width:(100*steps/data.goal)+"%"}}/></div><p className="hint">GOAL {data.goal.toLocaleString()}</p><button className="primary" onClick={start}>Start walk ↗</button></section><div className="stat-grid"><div className="glass stat"><span>🔥 STREAK</span><b>{data.streak} days</b></div><div className="glass stat"><span>🎯 DAILY GOAL</span><b>{data.goal.toLocaleString()}</b></div></div><section className="glass next-card"><div><p className="section-label">NEXT REMINDER</p><b>{data.alarms.find(a=>a.enabled)?displayTime(data.alarms.find(a=>a.enabled)!.time):"No alarm set"}</b><p className="hint">Set a reminder to make walking a habit.</p></div><button className="text-button" onClick={()=>setScreen("alarms")}>Manage ↗</button></section>{last&&<p className="hint">Last walk · {last.steps} steps · {last.minutes} min</p>}</>}
+ {screen==="alarms"&&<section className="page"><div className="page-heading"><div><p className="kicker">MAKE IT A HABIT</p><h1>Your alarms</h1></div><button className="round-add" onClick={()=>{setEdit({id:0,time:"18:30",days:[0,1,2,3,4,5,6],enabled:true});setTime("18:30");setDays([0,1,2,3,4,5,6]);}}>+</button></div>{edit&&<div className="glass editor"><label>TIME<input type="time" value={time} onChange={e=>setTime(e.target.value)}/></label><p className="section-label">REPEAT DAYS</p><div className="day-picker">{weekdays.map((d,i)=><button key={i} className={days.includes(i)?"day selected":"day"} aria-pressed={days.includes(i)} onClick={()=>setDays(x=>x.includes(i)?x.filter(y=>y!==i):[...x,i])}>{d}</button>)}</div><button className="primary" onClick={saveAlarm}>Save alarm</button><button className="text-button" onClick={()=>setEdit(null)}>Cancel</button></div>}{!data.alarms.length&&!edit&&<div className="glass empty"><span>◷</span><h2>No alarms yet</h2><p className="muted">A little reminder can make a big difference.</p><button className="primary" onClick={()=>{setEdit({id:0,time:"18:30",days:[0,1,2,3,4,5,6],enabled:true});setTime("18:30");setDays([0,1,2,3,4,5,6]);}}>Add your first alarm</button></div>}<div className="alarm-list">{data.alarms.map(a=><article className="glass alarm-row" key={a.id}><div><b className="alarm-time">{displayTime(a.time)}</b><p className="hint">{repeat(a.days)}</p></div><div className="alarm-actions"><button className={a.enabled?"toggle on":"toggle"} onClick={()=>toggle(a)} aria-label={a.enabled?"Disable alarm":"Enable alarm"} aria-pressed={a.enabled}><span/></button><button className="icon-button" aria-label="Edit alarm" onClick={()=>{setEdit(a);setTime(a.time);setDays(a.days);}}>✎</button><button className="icon-button danger" aria-label="Delete alarm" onClick={()=>{patch({alarms:data.alarms.filter(x=>x.id!==a.id)});AlarmBridge.cancel({id:a.id}).catch(()=>{});}}>×</button></div></article>)}</div><div className="glass tone-row"><div><b>Alarm sound</b><p className="hint">{data.tone?"Custom phone tone":"Default alarm sound"}</p></div><button className="text-button" onClick={pickTone}>Choose tone</button></div><p className="status" role="status">{status}</p></section>}
+ {screen==="walk"&&<section className="page walk-page"><p className="kicker">ONE STEP AT A TIME</p><h1>You got<br/><em>this.</em></h1><div className="glass walk-metrics"><span className="section-label">WALK SESSION</span><strong>{walk.toLocaleString()}</strong><span>STEPS</span><div className="walk-bottom"><div><b>{duration}</b><small>TIME</small></div><div><b>{(walk*.00075).toFixed(2)} km</b><small>EST. DISTANCE</small></div></div></div><p className="hint center">Live step tracking will activate in the Android sensor phase.</p><div className="walk-actions"><button className="secondary" onClick={()=>setPaused(x=>!x)}>{paused?"Resume":"Pause"}</button><button className="primary" onClick={stop}>Stop walk</button></div></section>}
+ {screen==="result"&&<section className="page result-page"><div className="success-mark">✓</div><p className="kicker">NICE WORK</p><h1>Shabash<br/><em>bhai!</em></h1><p className="muted">You showed up. That’s what matters.</p><div className="glass result-stats"><div><b>{last?.steps||0}</b><span>STEPS</span></div><div><b>{last?.minutes||0} min</b><span>TIME</span></div><div><b>{((last?.steps||0)*.00075).toFixed(2)} km</b><span>DISTANCE</span></div></div><button className="primary" onClick={()=>setScreen("home")}>Back home</button></section>}
+ {screen==="settings"&&<section className="page"><p className="kicker">MAKE IT YOURS</p><h1>Settings</h1><div className="glass settings-list"><label>Daily step goal<div className="inline-input"><input type="number" value={goal} onChange={e=>setGoal(e.target.value)}/><button className="text-button" onClick={()=>patch({goal:Math.max(1000,Number(goal)||6000)})}>Save</button></div></label><label>Snooze duration<select value={data.snooze} onChange={e=>patch({snooze:Number(e.target.value)})}><option value="5">5 minutes</option><option value="10">10 minutes</option><option value="15">15 minutes</option><option value="30">30 minutes</option></select></label><div className="setting-row"><div><b>Health Connect</b><p className="hint">Planned for health integration phase.</p></div><span className="coming">COMING</span></div><div className="setting-row"><div><b>Walk map</b><p className="hint">Route recording is planned for the map phase.</p></div><span className="coming">COMING</span></div><div className="setting-row"><b>Privacy</b><span>◈ Stored locally</span></div></div><button className="danger-button" onClick={()=>{if(confirm("Delete all Chal Bhai data from this device?"))clear();}}>Delete my data</button><p className="status" role="status">{status}</p></section>}
+ {screen!=="onboarding"&&<nav className="bottom-nav" aria-label="Main navigation"><button className={screen==="home"?"active":""} onClick={()=>setScreen("home")}><span>⌂</span>Home</button><button className={screen==="alarms"?"active":""} onClick={()=>setScreen("alarms")}><span>◷</span>Alarms</button><button className={screen==="walk"?"active":""} onClick={start}><span>↗</span>Walk</button><button className={screen==="settings"?"active":""} onClick={()=>setScreen("settings")}><span>⚙</span>Settings</button></nav>}
+ </main>;
 }
