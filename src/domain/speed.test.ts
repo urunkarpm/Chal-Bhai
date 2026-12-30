@@ -24,7 +24,7 @@ describe("GPS speed calculations", () => {
 
   it("treats tiny GPS drift as stationary and smooths speed changes", () => {
     expect(deriveSpeedKmh(fix(19,72,1000), fix(19,72.000001,6000))).toBe(0);
-    expect(smoothSpeed(4, 6)).toBe(4.7);
+    expect(smoothSpeed(4, 6)).toBeCloseTo(4.7, 10);
     expect(smoothSpeed(null, 3)).toBe(3);
   });
 
