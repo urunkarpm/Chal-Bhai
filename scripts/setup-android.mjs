@@ -79,8 +79,8 @@ if (!gradle.includes("androidx.health.connect:connect-client")) {
 }
 await writeFile(gradlePath, gradle);
 
-// Capacitor currently selects AndroidX Core 1.19.x transitively, which requires
-// compile SDK 37. Keep Core on the API-36.1-compatible 1.18.0 line for this build.
+// Capacitor currently selects AndroidX Core 1.19.x transitively. Core 1.18.0 includes the
+// PictureInPictureProvider API Capacitor needs and targets compile SDK 36.1. Keep Core on the API-36.1-compatible 1.18.0 line for this build.
 const corePin = [
   "configurations.configureEach {",
   "    resolutionStrategy.force(",
