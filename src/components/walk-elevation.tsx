@@ -9,7 +9,7 @@ function sampleRoute(points: WalkPoint[], limit = 60): WalkPoint[] {
 }
 
 function smooth(values: number[]): number[] {
-  return values.map((value, index) => {
+  return values.map((_, index) => {
     const window = values.slice(Math.max(0, index - 1), Math.min(values.length, index + 2));
     return window.reduce((sum, item) => sum + item, 0) / window.length;
   });
