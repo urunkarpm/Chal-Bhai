@@ -6,7 +6,8 @@ A local-first Android walking companion. No account, backend, or AI service.
 
 - React + TypeScript + Vite web shell.
 - Phase 2 UI source: onboarding, home dashboard, alarm list/editor, walk session, result, and settings screens with responsive dark styling.
-- Phase 3 local persistence source: daily goal, alarms, selected tone URI, session history, snooze preference, and onboarding state are stored in browser local storage on the device.
+- Phase 3 local persistence source: daily goal, alarms, selected tone URI, session history, snooze preference, onboarding state, and a date-keyed daily aggregate map are stored in browser local storage on the device.
+- Phase 3 progress logic: local-calendar date keys, replacement (not additive) daily aggregates, goal progress, and consecutive-day streak calculation are implemented in a pure domain module. Unit tests cover local date boundaries, duplicate-source-safe replacement semantics, missing/invalid totals, goal completion, and streak continuity.
 - Capacitor 9 app identity: `Chal Bhai` / `com.chalbhai.steps`.
 - Android 16 (API 36) minimum; target SDK 37 (Android 17) using Capacitor 9.
 - Kotlin alarm bridge source with exact-alarm permission checks and `setAlarmClock()` scheduling.
@@ -48,7 +49,7 @@ npx cap open android
 | --- | --- | --- |
 | 1. Project setup + alarm plugin | Scaffold and native alarm source committed; integration gaps listed above | Not built or device-tested |
 | 2. Theme + screens | Onboarding, home, alarms, walk, result, settings source committed | Not built or UI-tested |
-| 3. Local storage + goal + streak | Local persistence for goal, alarms, tone, sessions, snooze, and onboarding committed; full daily goal/streak logic still needs step-source integration | Not built or unit-tested |
+| 3. Local storage + goal + streak | Local persistence plus daily-total/progress/streak domain logic and unit tests committed; daily totals are not yet populated by a real sensor or Health Connect source | Tests authored but not run; build not verified |
 | 4–7 | Not started | Not tested |
 
 ## Alarm behavior planned
@@ -70,4 +71,4 @@ npx cap open android
 
 ## Verification log
 
-No dependency install, TypeScript build, Android Gradle build, emulator run, UI test, unit test, or physical-device alarm test has been run in this environment. Network access to clone/install dependencies was unavailable. Record exact device, OS build, permission state, and result here after testing.
+No dependency install, TypeScript build, Vitest run, Android Gradle build, emulator run, UI test, or physical-device alarm test has been run in this environment. Network access to clone/install dependencies was unavailable. Record exact device, OS build, permission state, and result here after testing.
