@@ -78,4 +78,20 @@ if (!gradle.includes("androidx.health.connect:connect-client")) {
   gradle = gradle.replace(dependencyBlock[0], dependencyBlock[0].replace(/\n\}/, "\n" + additions + "\n}"));
 }
 await writeFile(gradlePath, gradle);
-console.log("Android native plugins, one MainActivity, manifest entries, SDK levels, and Health Connect dependencies integrated.");
+
+// Capacitor currently selects AndroidX Core 1.19.x transitively, which requires
+// compile SDK 37. Keep Core on the API-36-compatible 1.17 line for this build.
+const corePin = [
+  "configurations.configureEach {",
+  "    resolutionStrategy.force(",
+  "        \"androidx.core:core:1.17.0\",",
+  "        \"androidx.core:core-ktx:1.17.0\"",
+  "    )",
+  "}",
+  ""
+].join("\n");
+if (!gradle.includes("androidx.core:core:1.17.0")) {
+  gradle = gradle.replace(/\\s*$/, "\\n") + "\\n" + corePin;
+  await writeFile(gradlePath, gradle);
+}
+console.log("Android native plugins, one MainActivity, manifest entries, SDK levels, Health Connect dependencies, and API-36-compatible AndroidX Core integrated.");
