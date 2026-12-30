@@ -5,7 +5,7 @@ import { calculateStreak, getStepsForDate } from "./domain/progress";
 import { HealthConnectBridge } from "./native/health-connect";
 import { Geolocation } from "@capacitor/geolocation";
 import { WalkMap } from "./components/walk-map";
-import type { WalkPoint } from "./components/ui/mapcn";
+import type { WalkPoint } from "./components/walk-map";
 
 type Alarm={id:number,time:string,days:number[],enabled:boolean};
 type Session={id:number,steps:number,minutes:number};
