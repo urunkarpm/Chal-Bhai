@@ -7,6 +7,7 @@ export interface ScheduleAlarmOptions {
   title: string;
   body: string;
   toneUri?: string;
+  snoozeMinutes?: number;
 }
 export interface ToneResult { uri?: string; title?: string }
 export interface AlarmPlugin {
