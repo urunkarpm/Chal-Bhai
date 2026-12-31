@@ -5,15 +5,18 @@ export function useHealthConnect(onSteps: (result: HealthConnectSteps) => void) 
   const [status, setStatus] = useState("Checking Health Connect…");
   const lastRefresh = useRef(0);
   const inFlight = useRef<Promise<void> | null>(null);
+  const requestSequence = useRef(0);
 
   const refresh = useCallback(async (force = false) => {
     if (inFlight.current && !force) return inFlight.current;
     if (!force && Date.now() - lastRefresh.current < 60_000) return;
     lastRefresh.current = Date.now();
+    const requestId = ++requestSequence.current;
 
     const request = (async () => {
       try {
         const state = await HealthConnectBridge.getStatus();
+        if (requestId !== requestSequence.current) return;
         if (!state.available) {
           setStatus(state.needsUpdate ? "Health Connect needs an update." : "Health Connect is unavailable on this device.");
           return;
@@ -23,9 +26,11 @@ export function useHealthConnect(onSteps: (result: HealthConnectSteps) => void) 
           return;
         }
         const result = await HealthConnectBridge.getTodaySteps();
+        if (requestId !== requestSequence.current) return;
         onSteps(result);
         setStatus("Connected · " + result.steps.toLocaleString() + " steps today");
       } catch (error) {
+        if (requestId !== requestSequence.current) return;
         setStatus(error instanceof Error ? error.message : "Health Connect is not available in this Android build.");
       }
     })();
