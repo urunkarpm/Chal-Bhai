@@ -97,8 +97,9 @@ class AlarmPlugin : Plugin() {
         val body = call.getString("body") ?: "Time for a walk."
         val tone = call.getString("toneUri") ?: context.getSharedPreferences("chal_bhai_settings", Context.MODE_PRIVATE)
             .getString("toneUri", null)
+        val snoozeMinutes = (call.getInt("snoozeMinutes") ?: 15).coerceIn(1, 60)
         try {
-            AlarmStore.schedule(context, id, triggerAt, title, body, tone)
+            AlarmStore.schedule(context, id, triggerAt, title, body, tone, snoozeMinutes)
             call.resolve()
         } catch (error: Exception) {
             call.reject("Could not schedule alarm: ${error.message}")
