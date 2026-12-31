@@ -71,7 +71,9 @@ class AlarmRingingActivity : Activity() {
             source.getStringExtra("title") ?: "Chal bhai, walk ka time!",
             source.getStringExtra("body") ?: "Time for a walk.",
             source.getStringExtra("toneUri"),
-            snoozeMinutes
+            snoozeMinutes,
+            source.getIntArrayExtra("repeatDays")?.toList().orEmpty(),
+            source.getLongExtra("baseTriggerAt", at)
         )
         dismissAlarm()
     }
