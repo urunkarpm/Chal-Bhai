@@ -11,7 +11,6 @@ import { useWalkTracking } from "./hooks/use-walk-tracking";
 import { WalkMap } from "./components/walk-map";
 import { WalkElevation } from "./components/walk-elevation";
 import { WalkSpeed } from "./components/walk-speed";
-import type { SpeedSample } from "./domain/speed";
 import type { WalkPoint } from "./components/walk-map";
 
 type Alarm={id:number,time:string,days:number[],enabled:boolean};
