@@ -41,7 +41,7 @@ class AlarmRingingActivity : Activity() {
             setPadding(0, 20, 0, 32)
         })
         layout.addView(Button(this).apply {
-            text = "Chal"; setOnClickListener { dismissAlarm() }
+            text = "Chal"; setOnClickListener { startWalk() }
         })
         layout.addView(Button(this).apply {
             text = "Baad mein"; setOnClickListener { snoozeAlarm() }
@@ -51,6 +51,17 @@ class AlarmRingingActivity : Activity() {
 
     private fun dismissAlarm() {
         stopService(Intent(this, AlarmPlaybackService::class.java))
+        finish()
+    }
+
+    private fun startWalk() {
+        getSharedPreferences("chal_bhai_settings", Context.MODE_PRIVATE)
+            .edit().putBoolean("pendingStartWalk", true).apply()
+        stopService(Intent(this, AlarmPlaybackService::class.java))
+        val launch = Intent(this, MainActivity::class.java).apply {
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+        }
+        startActivity(launch)
         finish()
     }
 
