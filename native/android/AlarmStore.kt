@@ -24,7 +24,8 @@ object AlarmStore {
         triggerAt: Long,
         title: String,
         body: String,
-        toneUri: String?
+        toneUri: String?,
+        snoozeMinutes: Int = 15
     ) {
         val record = JSONObject()
             .put("id", id)
@@ -32,6 +33,7 @@ object AlarmStore {
             .put("title", title)
             .put("body", body)
             .put("toneUri", toneUri ?: JSONObject.NULL)
+            .put("snoozeMinutes", snoozeMinutes.coerceIn(1, 60))
         prefs(context).edit().putString(id.toString(), record.toString()).apply()
         scheduleStored(context, record)
     }
@@ -75,11 +77,13 @@ object AlarmStore {
         val title = record.optString("title", "Chal bhai, walk ka time!")
         val body = record.optString("body", "Time for a walk.")
         val tone = if (record.isNull("toneUri")) null else record.optString("toneUri")
+        val snoozeMinutes = record.optInt("snoozeMinutes", 15).coerceIn(1, 60)
         val alarmIntent = Intent(context, AlarmReceiver::class.java).apply {
             putExtra("alarmId", id)
             putExtra("title", title)
             putExtra("body", body)
             putExtra("toneUri", tone)
+            putExtra("snoozeMinutes", snoozeMinutes)
         }
         val pending = PendingIntent.getBroadcast(
             context, id, alarmIntent,
