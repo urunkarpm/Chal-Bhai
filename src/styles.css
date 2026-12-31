@@ -1141,3 +1141,100 @@ h1,h2,.ring-copy strong,.walk-metrics>strong,.alarm-time,.stat b,.result-primary
 .bottom-nav button.openui-button-base{gap:var(--space-1)}
 /* Keep internal text/icon relationships tighter than component-to-component spacing. */
 .stat span,.walk-bottom>div,.result-stats>div,.elevation-stats>div,.speed-stats>div{gap:var(--space-1)}
+
+/* Four-style type system: one family, two weights, explicit size and line-height steps. */
+:root{
+  --font-family-ui:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  --type-title-size:40px;
+  --type-title-line:1.2;
+  --type-headline-size:24px;
+  --type-headline-line:1.25;
+  --type-body-size:16px;
+  --type-body-line:1.5;
+  --type-caption-size:12px;
+  --type-caption-line:1.5;
+  --weight-regular:400;
+  --weight-semibold:600;
+  font-family:var(--font-family-ui);
+}
+html,body,#root,button,input,select,textarea{
+  font-family:var(--font-family-ui);
+}
+body{
+  font-size:var(--type-body-size);
+  font-weight:var(--weight-regular);
+  line-height:var(--type-body-line);
+  color:var(--text-primary);
+}
+/* Title */
+h1,.type-title,.walk-overview-main>strong,.ring-copy>strong,
+.walk-metrics>strong,.result-primary-stat>strong{
+  font-size:var(--type-title-size);
+  line-height:var(--type-title-line);
+  font-weight:var(--weight-semibold);
+  letter-spacing:-.045em;
+}
+/* Headline */
+h2,.type-headline,.page-heading h1,.next-card b,.alarm-time,
+.stat b,.walk-overview-grid b,.walk-bottom b,.result-stats b,
+.result-secondary-stats b,.elevation-current strong,.speed-current strong,
+.elevation-stats b,.speed-stats b,.walk-map-heading b,
+.elevation-heading b,.speed-heading b,.tone-row b,.setting-row b,
+.walk-goal-heading b{
+  font-size:var(--type-headline-size);
+  line-height:var(--type-headline-line);
+  font-weight:var(--weight-semibold);
+  letter-spacing:-.025em;
+}
+/* Body */
+p,.type-body,.muted,.walk-overview-live,.walk-goal-foot,
+.setting-row>span:not(.coming),.result-note,.walk-step-disclaimer,
+.elevation-empty p,.speed-empty p,.map-empty-overlay b,
+.editor label,.settings-list label,.setting-box label,
+button,.app-shell input,.app-shell select,.app-shell textarea{
+  font-size:var(--type-body-size);
+  line-height:var(--type-body-line);
+  font-weight:var(--weight-regular);
+}
+/* Caption */
+.type-caption,.kicker,.section-label,.hint,.local-pill,
+.ring-copy span,.stat span,.walk-metrics>span:not(.section-label),
+.walk-bottom small,.result-stats span,.result-primary-stat span,
+.result-secondary-stats span,.coming,.status,.map-live,.map-waiting,
+.elevation-source,.elevation-current span,.elevation-stats span,
+.elevation-range,.elevation-footnote,.speed-unit,.speed-current span,
+.speed-stats span,.speed-stats b small,.speed-footnote,
+.walk-state,.settings-group-title,.map-status,.map-attribution-note,
+.map-empty-overlay small,.walk-goal-heading b small{
+  font-size:var(--type-caption-size);
+  line-height:var(--type-caption-line);
+  font-weight:var(--weight-regular);
+}
+/* Restrict the whole interface to regular and semibold; hierarchy is size and colour first. */
+.app-shell :where(*){
+  font-weight:var(--weight-regular);
+}
+.app-shell :where(h1,h2,.type-title,.type-headline,.page-heading h1,
+.primary,.secondary,.text-button,.bottom-nav button.active,
+.stat b,.next-card b,.alarm-time,.walk-overview-main>strong,
+.walk-overview-grid b,.walk-bottom b,.result-primary-stat>strong,
+.result-stats b,.result-secondary-stats b,.elevation-current strong,
+.speed-current strong,.elevation-stats b,.speed-stats b,
+.walk-map-heading b,.elevation-heading b,.speed-heading b,
+.tone-row b,.setting-row b,.walk-goal-heading b){
+  font-weight:var(--weight-semibold);
+}
+/* Captions use secondary text; body and headings retain primary text. */
+:where(.kicker,.section-label,.hint,.local-pill,.ring-copy span,.stat span,
+.walk-metrics>span:not(.section-label),.walk-bottom small,.result-stats span,
+.result-primary-stat span,.result-secondary-stats span,.coming,.status,
+.map-live,.map-waiting,.elevation-source,.elevation-current span,
+.elevation-stats span,.elevation-range,.elevation-footnote,.speed-unit,
+.speed-current span,.speed-stats span,.speed-footnote,.walk-state,
+.settings-group-title,.map-status,.map-attribution-note,.map-empty-overlay small,
+.walk-goal-heading b small){
+  color:var(--text-secondary);
+}
+@media(max-width:360px){
+  :root{--type-title-size:40px;--type-headline-size:24px}
+}
