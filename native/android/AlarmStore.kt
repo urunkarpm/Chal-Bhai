@@ -43,7 +43,26 @@ object AlarmStore {
         scheduleStored(context, record)
     }
 
-    /** Called before ringing starts. A repeating alarm is advanced from its original wall-clock time. */
+    /** Computes the next local wall-clock occurrence, respecting timezone and DST changes. */
+    private fun nextOccurrence(baseTriggerAt: Long, repeatDays: List<Int>, now: Long): Long? {
+        if (repeatDays.isEmpty()) return null
+        val base = Calendar.getInstance().apply { timeInMillis = baseTriggerAt }
+        val candidate = Calendar.getInstance().apply {
+            timeInMillis = now
+            set(Calendar.HOUR_OF_DAY, base.get(Calendar.HOUR_OF_DAY))
+            set(Calendar.MINUTE, base.get(Calendar.MINUTE))
+            set(Calendar.SECOND, 0)
+            set(Calendar.MILLISECOND, 0)
+        }
+        for (offset in 0..7) {
+            val day = (candidate.clone() as Calendar).apply { add(Calendar.DAY_OF_YEAR, offset) }
+            val appDay = day.get(Calendar.DAY_OF_WEEK) - Calendar.SUNDAY
+            if (appDay in repeatDays && day.timeInMillis > now) return day.timeInMillis
+        }
+        return null
+    }
+
+    /** Called before ringing starts. Advance repeats before playback so a ringing alarm is never lost. */
     fun onAlarmTriggered(context: Context, intent: Intent) {
         val id = intent.getIntExtra("alarmId", 0)
         val repeatDays = intent.getIntArrayExtra("repeatDays")?.toList().orEmpty().filter { it in 0..6 }.distinct()
@@ -52,39 +71,16 @@ object AlarmStore {
             return
         }
         val baseTriggerAt = intent.getLongExtra("baseTriggerAt", System.currentTimeMillis())
-        val base = Calendar.getInstance().apply { timeInMillis = baseTriggerAt }
-        val next = Calendar.getInstance().apply {
-            set(Calendar.HOUR_OF_DAY, base.get(Calendar.HOUR_OF_DAY))
-            set(Calendar.MINUTE, base.get(Calendar.MINUTE))
-            set(Calendar.SECOND, 0)
-            set(Calendar.MILLISECOND, 0)
-        }
-        val now = System.currentTimeMillis()
-        var found = false
-        for (offset in 0..7) {
-            val candidate = (next.clone() as Calendar).apply { add(Calendar.DAY_OF_YEAR, offset) }
-            val appDay = candidate.get(Calendar.DAY_OF_WEEK) - Calendar.SUNDAY
-            if (appDay in repeatDays && candidate.timeInMillis > now) {
-                next.timeInMillis = candidate.timeInMillis
-                found = true
-                break
-            }
-        }
-        if (!found) {
+        val nextAt = nextOccurrence(baseTriggerAt, repeatDays, System.currentTimeMillis())
+        if (nextAt == null) {
             prefs(context).edit().remove(id.toString()).apply()
             return
         }
-        schedule(
-            context,
-            id,
-            next.timeInMillis,
+        schedule(context, id, nextAt,
             intent.getStringExtra("title") ?: "Chal bhai, walk ka time!",
             intent.getStringExtra("body") ?: "Time for a walk.",
             intent.getStringExtra("toneUri"),
-            intent.getIntExtra("snoozeMinutes", 15),
-            repeatDays,
-            baseTriggerAt
-        )
+            intent.getIntExtra("snoozeMinutes", 15), repeatDays, baseTriggerAt)
     }
 
     fun cancel(context: Context, id: Int) {
@@ -108,11 +104,21 @@ object AlarmStore {
             if (raw is String) {
                 try {
                     val record = JSONObject(raw)
-                    if (record.optLong("triggerAt") > System.currentTimeMillis()) {
+                    val repeatJson = record.optJSONArray("repeatDays") ?: org.json.JSONArray()
+                    val repeatDays = (0 until repeatJson.length()).mapNotNull { index ->
+                        repeatJson.optInt(index).takeIf { it in 0..6 }
+                    }.distinct()
+                    if (repeatDays.isNotEmpty()) {
+                        val baseAt = record.optLong("baseTriggerAt", record.optLong("triggerAt"))
+                        val nextAt = nextOccurrence(baseAt, repeatDays, System.currentTimeMillis())
+                        if (nextAt != null) {
+                            record.put("triggerAt", nextAt)
+                            prefs(context).edit().putString(record.optInt("id").toString(), record.toString()).apply()
+                            scheduleStored(context, record)
+                        } else prefs(context).edit().remove(record.optInt("id").toString()).apply()
+                    } else if (record.optLong("triggerAt") > System.currentTimeMillis()) {
                         scheduleStored(context, record)
-                    } else {
-                        prefs(context).edit().remove(record.optInt("id").toString()).apply()
-                    }
+                    } else prefs(context).edit().remove(record.optInt("id").toString()).apply()
                 } catch (_: Exception) {
                     // Ignore a corrupt entry; other alarms can still be restored.
                 }
