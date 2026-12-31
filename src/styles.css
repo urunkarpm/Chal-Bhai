@@ -932,3 +932,7 @@ summary{min-height:44px}
   button svg.lucide{transition:transform .16s ease}
   button:active svg.lucide{transform:scale(.94)}
 }
+
+
+input,select,textarea{min-height:44px}
+.inline-input input{min-height:44px}
