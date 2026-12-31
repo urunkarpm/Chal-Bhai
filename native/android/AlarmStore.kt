@@ -28,8 +28,11 @@ object AlarmStore {
         toneUri: String?,
         snoozeMinutes: Int = 15,
         repeatDays: List<Int> = emptyList(),
-        baseTriggerAt: Long = triggerAt
+        baseTriggerAt: Long = triggerAt,
+        wallClockHour: Int? = null,
+        wallClockMinute: Int? = null
     ) {
+        val baseClock = Calendar.getInstance().apply { timeInMillis = baseTriggerAt }
         val record = JSONObject()
             .put("id", id)
             .put("triggerAt", triggerAt)
@@ -39,18 +42,20 @@ object AlarmStore {
             .put("snoozeMinutes", snoozeMinutes.coerceIn(1, 60))
             .put("repeatDays", org.json.JSONArray(repeatDays.filter { it in 0..6 }.distinct()))
             .put("baseTriggerAt", baseTriggerAt)
+            .put("wallClockHour", (wallClockHour ?: baseClock.get(Calendar.HOUR_OF_DAY)).coerceIn(0, 23))
+            .put("wallClockMinute", (wallClockMinute ?: baseClock.get(Calendar.MINUTE)).coerceIn(0, 59))
         prefs(context).edit().putString(id.toString(), record.toString()).apply()
         scheduleStored(context, record)
     }
 
     /** Computes the next local wall-clock occurrence, respecting timezone and DST changes. */
-    private fun nextOccurrence(baseTriggerAt: Long, repeatDays: List<Int>, now: Long): Long? {
+    private fun nextOccurrence(baseTriggerAt: Long, repeatDays: List<Int>, now: Long, wallClockHour: Int? = null, wallClockMinute: Int? = null): Long? {
         if (repeatDays.isEmpty()) return null
         val base = Calendar.getInstance().apply { timeInMillis = baseTriggerAt }
         val candidate = Calendar.getInstance().apply {
             timeInMillis = now
-            set(Calendar.HOUR_OF_DAY, base.get(Calendar.HOUR_OF_DAY))
-            set(Calendar.MINUTE, base.get(Calendar.MINUTE))
+            set(Calendar.HOUR_OF_DAY, (wallClockHour ?: base.get(Calendar.HOUR_OF_DAY)).coerceIn(0, 23))
+            set(Calendar.MINUTE, (wallClockMinute ?: base.get(Calendar.MINUTE)).coerceIn(0, 59))
             set(Calendar.SECOND, 0)
             set(Calendar.MILLISECOND, 0)
         }
@@ -71,7 +76,7 @@ object AlarmStore {
             return
         }
         val baseTriggerAt = intent.getLongExtra("baseTriggerAt", System.currentTimeMillis())
-        val nextAt = nextOccurrence(baseTriggerAt, repeatDays, System.currentTimeMillis())
+        val nextAt = nextOccurrence(baseTriggerAt, repeatDays, System.currentTimeMillis(), intent.getIntExtra("wallClockHour", -1).takeIf { it in 0..23 }, intent.getIntExtra("wallClockMinute", -1).takeIf { it in 0..59 })
         if (nextAt == null) {
             prefs(context).edit().remove(id.toString()).apply()
             return
@@ -80,7 +85,9 @@ object AlarmStore {
             intent.getStringExtra("title") ?: "Chal bhai, walk ka time!",
             intent.getStringExtra("body") ?: "Time for a walk.",
             intent.getStringExtra("toneUri"),
-            intent.getIntExtra("snoozeMinutes", 15), repeatDays, baseTriggerAt)
+            intent.getIntExtra("snoozeMinutes", 15), repeatDays, baseTriggerAt,
+            intent.getIntExtra("wallClockHour", -1).takeIf { it in 0..23 },
+            intent.getIntExtra("wallClockMinute", -1).takeIf { it in 0..59 })
     }
 
     fun cancel(context: Context, id: Int) {
@@ -110,7 +117,7 @@ object AlarmStore {
                     }.distinct()
                     if (repeatDays.isNotEmpty()) {
                         val baseAt = record.optLong("baseTriggerAt", record.optLong("triggerAt"))
-                        val nextAt = nextOccurrence(baseAt, repeatDays, System.currentTimeMillis())
+                        val nextAt = nextOccurrence(baseAt, repeatDays, System.currentTimeMillis(), record.optInt("wallClockHour", -1).takeIf { it in 0..23 }, record.optInt("wallClockMinute", -1).takeIf { it in 0..59 })
                         if (nextAt != null) {
                             record.put("triggerAt", nextAt)
                             prefs(context).edit().putString(record.optInt("id").toString(), record.toString()).apply()
@@ -144,6 +151,8 @@ object AlarmStore {
             putExtra("snoozeMinutes", snoozeMinutes)
             putExtra("repeatDays", repeatDays.toIntArray())
             putExtra("baseTriggerAt", baseTriggerAt)
+            putExtra("wallClockHour", record.optInt("wallClockHour", -1))
+            putExtra("wallClockMinute", record.optInt("wallClockMinute", -1))
         }
         val pending = PendingIntent.getBroadcast(
             context, id, alarmIntent,
