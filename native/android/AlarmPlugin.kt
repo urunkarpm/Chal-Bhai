@@ -125,6 +125,10 @@ class AlarmPlugin : Plugin() {
     @PluginMethod
     fun cancel(call: PluginCall) {
         val id = call.getInt("id") ?: run { call.reject("Missing alarm id"); return }
+        if (id !in 1..999999) {
+            call.reject("Alarm ID must be between 1 and 999999")
+            return
+        }
         AlarmStore.cancel(context, id)
         call.resolve()
     }
