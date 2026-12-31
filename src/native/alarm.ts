@@ -17,6 +17,7 @@ export interface AlarmPlugin {
   schedule(options: ScheduleAlarmOptions): Promise<void>;
   cancel(options: { id: number }): Promise<void>;
   pickTone(): Promise<ToneResult>;
+  consumeStartWalkRequest(): Promise<{pending:boolean}>;
 }
 
 export const AlarmBridge = registerPlugin<AlarmPlugin>("Alarm");
