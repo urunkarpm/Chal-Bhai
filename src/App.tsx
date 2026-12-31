@@ -3,6 +3,7 @@ import { House, AlarmClock, Footprints, Settings2, Plus, Pencil, Trash2, ArrowUp
 import { Button as OpenUIButton, Card as OpenUICard, Input as OpenUIInput, type ButtonProps } from "@openuidev/react-ui";
 import { AlarmBridge } from "./native/alarm";
 import { calculateStreak, getStepsForDate } from "./domain/progress";
+import { nextAlarmId, normalizeAlarmIds } from "./domain/alarms";
 import { HealthConnectBridge } from "./native/health-connect";
 import { Geolocation } from "@capacitor/geolocation";
 import { Capacitor } from "@capacitor/core";
@@ -18,8 +19,7 @@ type MapTheme = "dark" | "liberty" | "bright" | "positron" | "fiord";
 type Data={goal:number,alarms:Alarm[],sessions:Session[],dailyTotals:Record<string,number>,streak:number,snooze:number,tone:string|null,done:boolean,mapTheme:MapTheme};
 const KEY="chal-bhai-local-v1";
 const empty:Data={goal:6000,alarms:[],sessions:[],dailyTotals:{},streak:0,snooze:15,tone:null,done:false,mapTheme:"dark"};
-const load=():Data=>{try{const parsed=JSON.parse(localStorage.getItem(KEY)||"{}") as Partial<Data>;const used=new Set<number>();let nextId=1;const alarms=(Array.isArray(parsed.alarms)?parsed.alarms:[]).map(alarm=>{let id=Number(alarm.id);if(!Number.isSafeInteger(id)||id<1||id>999999||used.has(id)){while(used.has(nextId))nextId++;id=nextId++;}used.add(id);return {...alarm,id};});return {...empty,...parsed,alarms};}catch{return empty;}};
-const nextAlarmId=(alarms:Alarm[])=>{const used=new Set(alarms.map(alarm=>alarm.id));for(let id=1;id<=999999;id++)if(!used.has(id))return id;throw new Error("You have reached the maximum number of alarms.");};
+const load=():Data=>{try{const parsed=JSON.parse(localStorage.getItem(KEY)||"{}") as Partial<Data>;const alarms=normalizeAlarmIds(Array.isArray(parsed.alarms)?parsed.alarms as Alarm[]:[]);return {...empty,...parsed,alarms};}catch{return empty;}};
 const weekdays=["S","M","T","W","T","F","S"];
 const repeat=(d:number[])=>d.length===7?"Every day":d.length?d.map(x=>["Sun","Mon","Tue","Wed","Thu","Fri","Sat"][x]).join(", "):"No repeat";
 const routeDistanceKm=(points:WalkPoint[])=>points.slice(1).reduce((total,point,index)=>{const previous=points[index];const radians=Math.PI/180;const dLat=(point.latitude-previous.latitude)*radians;const dLon=(point.longitude-previous.longitude)*radians;const lat1=previous.latitude*radians;const lat2=point.latitude*radians;const a=Math.sin(dLat/2)**2+Math.cos(lat1)*Math.cos(lat2)*Math.sin(dLon/2)**2;return total+6371*2*Math.atan2(Math.sqrt(a),Math.sqrt(1-a));},0);
