@@ -106,8 +106,12 @@ class AlarmPlugin : Plugin() {
         val tone = call.getString("toneUri") ?: context.getSharedPreferences("chal_bhai_settings", Context.MODE_PRIVATE)
             .getString("toneUri", null)
         val snoozeMinutes = (call.getInt("snoozeMinutes") ?: 15).coerceIn(1, 60)
+        val repeatArray = call.getArray("repeatDays")
+        val repeatDays = repeatArray?.let { array ->
+            (0 until array.length()).mapNotNull { index -> runCatching { array.getInt(index) }.getOrNull() }
+        }?.filter { it in 0..6 }?.distinct() ?: emptyList()
         try {
-            AlarmStore.schedule(context, id, triggerAt, title, body, tone, snoozeMinutes)
+            AlarmStore.schedule(context, id, triggerAt, title, body, tone, snoozeMinutes, repeatDays, triggerAt)
             call.resolve()
         } catch (error: Exception) {
             call.reject("Could not schedule alarm: ${error.message}")
