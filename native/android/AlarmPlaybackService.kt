@@ -36,6 +36,8 @@ class AlarmPlaybackService : Service() {
         )
         val fullScreenIntent = Intent(this, AlarmRingingActivity::class.java)
             .putExtra("alarmId", alarmId).putExtra("title", title).putExtra("body", body)
+            .putExtra("toneUri", intent?.getStringExtra("toneUri"))
+            .putExtra("snoozeMinutes", intent?.getIntExtra("snoozeMinutes", 15) ?: 15)
         val fullScreenPending = PendingIntent.getActivity(
             this, alarmId + 300000, fullScreenIntent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
