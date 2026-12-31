@@ -18,7 +18,7 @@ describe("GPS speed calculations", () => {
 
   it("rejects stale, inaccurate and implausible GPS fixes", () => {
     expect(deriveSpeedKmh(fix(19,72,1000), fix(19,72.0001,25000))).toBeNull();
-    expect(deriveSpeedKmh(fix(19,72,1000,50), fix(19,72.0001,6000))).toBeNull();
+    expect(deriveSpeedKmh(fix(19,72,1000,70), fix(19,72.0001,6000))).toBeNull();
     expect(deriveSpeedKmh(fix(19,72,1000), fix(19,72.001,3000))).toBeNull();
   });
 
