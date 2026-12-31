@@ -50,7 +50,7 @@ export default function App(){
  async function saveAlarm(){try{const id=edit?.id||nextAlarmId(data.alarms);const a:Alarm={id,time,days:[...new Set(days)].filter(day=>day>=0&&day<=6),enabled:true};await schedule(a);patch({alarms:edit?data.alarms.map(x=>x.id===a.id?a:x):[...data.alarms,a]});setEdit(null);}catch(error){setStatus(error instanceof Error?error.message:"Could not save this alarm.");}}
  async function toggle(a:Alarm){const b={...a,enabled:!a.enabled};try{if(b.enabled)await schedule(b);else await AlarmBridge.cancel({id:a.id});patch({alarms:data.alarms.map(x=>x.id===a.id?b:x)});}catch(error){setStatus(error instanceof Error?error.message:"Could not update this alarm. Its previous state was kept.");}}
  async function start(){if(walkActive.current){setScreen("walk");return;}if(walkStarting.current)return;walkStarting.current=true;try{setWalk(0);setSeconds(0);setPaused(false);await beginWalk();walkActive.current=true;setRunning(true);setScreen("walk");}finally{walkStarting.current=false;}}
- function stop(){if(!walkActive.current)return;walkActive.current=false;setRunning(false);patch({sessions:[{id:Date.now(),steps:walk,minutes:Math.max(1,Math.round(seconds/60)),distanceKm},...data.sessions]});setScreen("result");}
+ function stop(){if(!walkActive.current)return;walkActive.current=false;setRunning(false);patch({sessions:[{id:Date.now(),steps:walk,minutes:Math.max(1,Math.round(seconds/60)),distanceKm},...data.sessions].slice(0,100)});setScreen("result");}
  function clear(){localStorage.removeItem(KEY);setData(empty);setScreen("onboarding");setStatus("All local app data cleared.");}
  const todaySteps=getStepsForDate(data.dailyTotals,new Date());
  const currentStreak=calculateStreak(data.dailyTotals,data.goal,new Date());
