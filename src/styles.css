@@ -396,3 +396,91 @@ h1 em{color:#6d9c22;font-style:normal}
  .walk-overview-grid{min-width:78px;padding-left:11px}
  .walk-overview-grid b{font-size:17px}
 }
+
+
+/* Floating navigation — lifted glass dock with a clear, animated active state. */
+.bottom-nav{
+ position:fixed;
+ z-index:50;
+ left:50%;
+ bottom:calc(12px + env(safe-area-inset-bottom));
+ transform:translateX(-50%);
+ display:grid;
+ grid-template-columns:repeat(4,minmax(0,1fr));
+ align-items:center;
+ width:min(calc(100% - 28px),480px);
+ gap:5px;
+ padding:7px;
+ border:1px solid #ffffffd9;
+ border-radius:25px;
+ background:rgba(255,255,255,.88);
+ box-shadow:0 14px 42px #17271e24,0 2px 8px #17271e0d,inset 0 1px 0 #fff;
+ backdrop-filter:blur(22px) saturate(1.35);
+ -webkit-backdrop-filter:blur(22px) saturate(1.35);
+}
+.bottom-nav button.openui-button-base{
+ position:relative;
+ display:flex;
+ min-width:0;
+ min-height:54px;
+ flex-direction:column;
+ align-items:center;
+ justify-content:center;
+ gap:4px;
+ padding:6px 3px;
+ border:0;
+ border-radius:18px;
+ background:transparent;
+ color:#89948b;
+ font-size:9px;
+ font-weight:750;
+ letter-spacing:.01em;
+ line-height:1;
+ transition:background .24s cubic-bezier(.2,.8,.2,1),color .2s ease,transform .2s ease;
+ -webkit-tap-highlight-color:transparent;
+}
+.bottom-nav button.openui-button-base::before{
+ content:"";
+ position:absolute;
+ inset:3px 5px;
+ z-index:0;
+ border-radius:15px;
+ background:#eff6df;
+ opacity:0;
+ transform:scale(.84);
+ transition:opacity .22s ease,transform .28s cubic-bezier(.2,.8,.2,1);
+}
+.bottom-nav button.openui-button-base>*{position:relative;z-index:1}
+.bottom-nav button.openui-button-base svg{
+ width:19px;
+ height:19px;
+ stroke-width:1.9;
+ transition:transform .28s cubic-bezier(.2,.8,.2,1),stroke-width .2s ease;
+}
+.bottom-nav button.active.openui-button-base{
+ background:transparent;
+ color:#456b17;
+}
+.bottom-nav button.active.openui-button-base::before{opacity:1;transform:scale(1)}
+.bottom-nav button.active.openui-button-base svg{
+ stroke-width:2.5;
+ animation:nav-icon-arrive .38s cubic-bezier(.2,.8,.2,1) both;
+}
+.bottom-nav button.openui-button-base:active{transform:scale(.94)}
+.bottom-nav button.openui-button-base:focus-visible{
+ outline:2px solid #6d9c22;
+ outline-offset:2px;
+}
+@keyframes nav-icon-arrive{
+ 0%{transform:translateY(3px) scale(.78)}
+ 65%{transform:translateY(-2px) scale(1.12)}
+ 100%{transform:translateY(0) scale(1)}
+}
+@media(max-width:390px){
+ .bottom-nav{width:calc(100% - 22px);bottom:calc(9px + env(safe-area-inset-bottom));padding:6px;gap:3px}
+ .bottom-nav button.openui-button-base{min-height:51px;font-size:8px}
+ .bottom-nav button.openui-button-base::before{inset:2px 3px}
+}
+@media(prefers-reduced-motion:reduce){
+ .bottom-nav,.bottom-nav button.openui-button-base,.bottom-nav button.openui-button-base::before,.bottom-nav button.openui-button-base svg{transition:none;animation:none}
+}
