@@ -5,6 +5,9 @@ import android.app.AlarmManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
+import android.content.BroadcastReceiver
+import android.content.IntentFilter
+import android.os.Build
 import android.os.Bundle
 import android.view.Gravity
 import android.view.WindowManager
@@ -14,6 +17,10 @@ import android.widget.TextView
 
 class AlarmRingingActivity : Activity() {
     private var alarmIntent: Intent? = null
+    private val dismissedReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context?, intent: Intent?) { finish() }
+    }
+    private var receiverRegistered = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -25,6 +32,10 @@ class AlarmRingingActivity : Activity() {
             window.addFlags(WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED or WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON)
         }
         alarmIntent = intent
+        val filter = IntentFilter(AlarmPlaybackService.ACTION_ALARM_DISMISSED)
+        if (Build.VERSION.SDK_INT >= 33) registerReceiver(dismissedReceiver, filter, Context.RECEIVER_NOT_EXPORTED)
+        else @Suppress("DEPRECATION") registerReceiver(dismissedReceiver, filter)
+        receiverRegistered = true
         val title = intent.getStringExtra("title") ?: "Chal bhai, walk ka time!"
         val body = intent.getStringExtra("body") ?: "Time for a walk."
         val layout = LinearLayout(this).apply {
@@ -47,6 +58,14 @@ class AlarmRingingActivity : Activity() {
             text = "Baad mein"; setOnClickListener { snoozeAlarm() }
         })
         setContentView(layout)
+    }
+
+    override fun onDestroy() {
+        if (receiverRegistered) {
+            runCatching { unregisterReceiver(dismissedReceiver) }
+            receiverRegistered = false
+        }
+        super.onDestroy()
     }
 
     private fun dismissAlarm() {
