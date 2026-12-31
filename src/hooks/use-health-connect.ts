@@ -7,7 +7,7 @@ export function useHealthConnect(onSteps: (result: HealthConnectSteps) => void) 
   const inFlight = useRef<Promise<void> | null>(null);
 
   const refresh = useCallback(async (force = false) => {
-    if (inFlight.current) return inFlight.current;
+    if (inFlight.current && !force) return inFlight.current;
     if (!force && Date.now() - lastRefresh.current < 60_000) return;
     lastRefresh.current = Date.now();
 
