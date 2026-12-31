@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { LocateFixed } from "lucide-react";
 import {
   Map as MapcnMap,
@@ -47,9 +47,9 @@ function RecenterButton({ location }: { location: WalkPoint | null }) {
 }
 
 export function WalkMap({ location, route, message, theme }: Props) {
-  const coordinates = route.length > 1
+  const coordinates = useMemo(() => route.length > 1
     ? route.map((point) => [point.longitude, point.latitude] as [number, number])
-    : [];
+    : [], [route]);
   return (
     <div className="walk-map-frame">
       <MapcnMap
