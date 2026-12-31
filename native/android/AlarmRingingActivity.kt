@@ -33,8 +33,12 @@ class AlarmRingingActivity : Activity() {
         }
         alarmIntent = intent
         val filter = IntentFilter(AlarmPlaybackService.ACTION_ALARM_DISMISSED)
-        if (Build.VERSION.SDK_INT >= 33) registerReceiver(dismissedReceiver, filter, Context.RECEIVER_NOT_EXPORTED)
-        else @Suppress("DEPRECATION") registerReceiver(dismissedReceiver, filter)
+        if (Build.VERSION.SDK_INT >= 33) {
+            registerReceiver(dismissedReceiver, filter, Context.RECEIVER_NOT_EXPORTED)
+        } else {
+            @Suppress("DEPRECATION")
+            registerReceiver(dismissedReceiver, filter)
+        }
         receiverRegistered = true
         val title = intent.getStringExtra("title") ?: "Chal bhai, walk ka time!"
         val body = intent.getStringExtra("body") ?: "Time for a walk."
