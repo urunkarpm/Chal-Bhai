@@ -1268,3 +1268,16 @@ button,.app-shell input,.app-shell select,.app-shell textarea{
   font-size:var(--type-caption-size)!important;
   line-height:var(--type-caption-line)!important;
 }
+
+/* Only two text weights are used throughout the app. */
+.app-shell :where(*){font-weight:var(--weight-regular)!important}
+.app-shell :where(h1,h2,.type-title,.type-headline,.page-heading h1,
+.primary,.secondary,.text-button,.bottom-nav button.active,
+.stat b,.next-card b,.alarm-time,.walk-overview-main>strong,
+.walk-overview-grid b,.walk-bottom b,.result-primary-stat>strong,
+.result-stats b,.result-secondary-stats b,.elevation-current strong,
+.speed-current strong,.elevation-stats b,.speed-stats b,
+.walk-map-heading b,.elevation-heading b,.speed-heading b,
+.tone-row b,.setting-row b,.walk-goal-heading b){
+  font-weight:var(--weight-semibold)!important;
+}
