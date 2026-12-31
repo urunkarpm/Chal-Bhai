@@ -92,6 +92,10 @@ class AlarmPlugin : Plugin() {
     fun schedule(call: PluginCall) {
         val id = call.getInt("id") ?: run { call.reject("Missing alarm id"); return }
         val triggerAt = call.getLong("triggerAt") ?: run { call.reject("Missing triggerAt"); return }
+        if (id !in 1..999999) {
+            call.reject("Alarm ID must be between 1 and 999999")
+            return
+        }
         if (triggerAt <= System.currentTimeMillis()) {
             call.reject("Alarm time must be in the future")
             return
