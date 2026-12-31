@@ -936,3 +936,117 @@ summary{min-height:44px}
 
 input,select,textarea{min-height:44px}
 .inline-input input{min-height:44px}
+
+
+/* Semantic palette — neutral surfaces carry the interface; green is reserved for action and meaning. */
+:root{
+  color-scheme:dark;
+  --surface:#111714;
+  --surface-raised:#1a211d;
+  --surface-inset:#0c110e;
+  --text-primary:#f1f4f1;
+  --text-secondary:#9aa59d;
+  --border:#303a33;
+  --accent:#7bd99a;
+  --accent-strong:#91e5ad;
+  --background:var(--surface);
+  --foreground:var(--text-primary);
+  --muted:var(--surface-raised);
+  --muted-foreground:var(--text-secondary);
+  --popover:var(--surface-raised);
+  --popover-foreground:var(--text-primary);
+  --ring:var(--accent);
+  --green:var(--accent);
+  --line:var(--border);
+  background:var(--surface);
+  color:var(--text-primary);
+}
+body{background:var(--surface);color:var(--text-primary)}
+/* Remove decorative colour fields and gradients; hierarchy comes from tone, spacing and type. */
+.glass,
+.progress-card.openui-card,
+.walk-map-section,
+.walk-elevation,
+.walk-speed{
+  background:var(--surface-raised);
+  border-color:var(--border);
+  box-shadow:none;
+}
+.progress-card.openui-card{background:var(--surface-raised)}
+.brand-mark,.round-add.openui-button-base,.empty>span,.success-mark,.map-pin{
+  background:var(--surface);
+  border-color:var(--border);
+  box-shadow:none;
+  color:var(--text-secondary);
+}
+.local-pill,.secondary.openui-button-base,.icon-button.openui-button-base,
+.day.openui-button-base,.walk-map .maplibregl-ctrl-group,
+.walk-map .maplibregl-ctrl-group button,
+.walk-map-recenter,.walk-map .maplibregl-ctrl-attrib.maplibregl-compact{
+  background:var(--surface);
+  border-color:var(--border);
+  color:var(--text-secondary);
+  box-shadow:none;
+}
+.primary.openui-button-base{
+  background:var(--accent);
+  border-color:var(--accent);
+  color:#102017;
+  box-shadow:none;
+}
+.primary.openui-button-base:hover{filter:brightness(1.04);box-shadow:none}
+.text-button.openui-button-base{color:var(--accent)}
+.text-button.openui-button-base:hover{background:#7bd99a12}
+.kicker,h1 em{color:var(--accent)}
+h1,h2,.ring-copy strong,.walk-metrics>strong,.alarm-time,.stat b,.result-primary-stat strong{color:var(--text-primary)}
+.muted,.hint,.section-label,.stat span,.ring-copy span,
+.walk-metrics>span:not(.section-label),.walk-bottom small,
+.result-stats span,.setting-row>span:not(.coming),
+.elevation-source,.elevation-current span,.elevation-stats span,
+.elevation-range,.elevation-footnote,.speed-current span,
+.speed-stats span,.speed-footnote{color:var(--text-secondary)}
+.progress-track{background:#ffffff12}
+.progress-track>div{background:var(--accent);box-shadow:none}
+.ring-track{stroke:#ffffff14}
+.ring-value{stroke:var(--accent);filter:none}
+.bottom-nav{
+  background:#111714f2;
+  border-color:var(--border);
+  box-shadow:0 -8px 24px #0003;
+  backdrop-filter:blur(18px);
+}
+.bottom-nav button.openui-button-base{color:var(--text-secondary)}
+.bottom-nav button.active.openui-button-base{
+  background:#7bd99a16;
+  color:var(--accent);
+}
+.day.selected.openui-button-base{background:var(--accent);border-color:var(--accent);color:#102017}
+.toggle.on.openui-button-base{background:var(--accent)}
+.toggle.on span{background:#102017}
+.map-live,.speed-unit{
+  background:#7bd99a12;
+  border-color:#7bd99a45;
+  color:var(--accent);
+}
+.walk-foot{background:var(--accent)}
+.walk-map-frame,.walk-map{background:var(--surface-inset)}
+.map-empty-overlay{background:#0c110e99;color:var(--text-primary)}
+.map-pin{color:var(--accent)}
+.walk-map .maplibregl-ctrl-attrib{background:#111714e8;color:var(--text-secondary)}
+.walk-map .maplibregl-ctrl-attrib a{color:var(--text-secondary)}
+.app-shell .openui-input,.app-shell input,.app-shell select{
+  background:var(--surface-inset);
+  color:var(--text-primary);
+  border-color:var(--border);
+  box-shadow:none;
+}
+.app-shell input:focus-visible,.app-shell select:focus-visible,.app-shell button:focus-visible{
+  outline-color:var(--accent);
+}
+.editor label,.settings-list label,.setting-box label{color:var(--text-primary)}
+.setting-row,.walk-bottom,.elevation-stats,.speed-stats{border-color:var(--border)}
+.coming{border-color:var(--border);color:var(--text-secondary)}
+.danger-button.openui-button-base{background:transparent;border-color:#744747;color:#d99a9a}
+.icon-button.danger.openui-button-base{color:#d99a9a}
+.success-mark{color:var(--accent)}
+.walk-map-recenter{color:var(--text-primary)}
