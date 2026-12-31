@@ -81,6 +81,14 @@ class AlarmPlugin : Plugin() {
     }
 
     @PluginMethod
+    fun consumeStartWalkRequest(call: PluginCall) {
+        val prefs = context.getSharedPreferences("chal_bhai_settings", Context.MODE_PRIVATE)
+        val pending = prefs.getBoolean("pendingStartWalk", false)
+        if (pending) prefs.edit().putBoolean("pendingStartWalk", false).apply()
+        call.resolve(JSObject().put("pending", pending))
+    }
+
+    @PluginMethod
     fun schedule(call: PluginCall) {
         val id = call.getInt("id") ?: run { call.reject("Missing alarm id"); return }
         val triggerAt = call.getLong("triggerAt") ?: run { call.reject("Missing triggerAt"); return }
