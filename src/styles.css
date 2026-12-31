@@ -892,4 +892,4 @@ h2{color:var(--cb-ink);font-size:21px;letter-spacing:-.045em}
 
 
 /* Keep the alarm editor and empty state to one obvious add/save action. */
-.alarms-page:has(.editor) .round-add,.page:has(.empty) .round-add{display:none}
+.page:has(.editor) .round-add,.page:has(.empty) .round-add{display:none}
