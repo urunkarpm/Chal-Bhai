@@ -1050,3 +1050,8 @@ h1,h2,.ring-copy strong,.walk-metrics>strong,.alarm-time,.stat b,.result-primary
 .icon-button.danger.openui-button-base{color:#d99a9a}
 .success-mark{color:var(--accent)}
 .walk-map-recenter{color:var(--text-primary)}
+
+/* Explicitly disable legacy gradient layers on every component that previously used one. */
+.brand-mark,.glass,.progress-card.openui-card,.progress-track>div,
+.primary.openui-button-base,.walk-map-section,.map-empty-overlay,
+.walk-elevation,.walk-speed,body{background-image:none}
