@@ -798,3 +798,86 @@ h2{color:var(--cb-ink);font-size:21px;letter-spacing:-.045em}
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}
 }
+
+
+/* Task-first hierarchy across every app screen */
+.onboarding-details,.home-more,.alarm-options,.walk-goal-details,.settings-advanced,.settings-danger{
+  margin:16px 0 0;border:1px solid var(--cb-line);border-radius:16px;
+  background:var(--cb-card);overflow:hidden;
+}
+.onboarding-details>summary,.home-more>summary,.alarm-options>summary,
+.walk-goal-details>summary,.settings-advanced>summary,.settings-danger>summary{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  min-height:48px;padding:13px 16px;list-style:none;cursor:pointer;
+  color:var(--cb-ink);font-size:12px;font-weight:750;
+}
+.onboarding-details>summary::-webkit-details-marker,.home-more>summary::-webkit-details-marker,
+.alarm-options>summary::-webkit-details-marker,.walk-goal-details>summary::-webkit-details-marker,
+.settings-advanced>summary::-webkit-details-marker,.settings-danger>summary::-webkit-details-marker{display:none}
+.onboarding-details>summary span,.home-more>summary span,.alarm-options>summary span,
+.walk-goal-details>summary span,.settings-advanced>summary span{color:var(--cb-green);font-size:18px}
+.onboarding-details[open]>summary span,.home-more[open]>summary span,
+.alarm-options[open]>summary span,.walk-goal-details[open]>summary span,
+.settings-advanced[open]>summary span{transform:rotate(45deg)}
+.onboarding-details .setup-steps{margin:0;padding:0 15px 14px}
+.onboarding-page>.kicker{margin-bottom:12px}
+.onboarding-page h1{max-width:520px;font-size:clamp(48px,12vw,66px);line-height:.98}
+.goal-setup{margin-top:23px}
+.onboarding-cta{min-height:56px;margin-top:17px;font-size:15px}
+.welcome{margin-bottom:18px}
+.welcome h1{font-size:clamp(39px,10vw,53px);line-height:1.02;letter-spacing:-.055em}
+.progress-card{padding:20px 18px 18px}
+.progress-card .ring-wrap{width:min(62vw,226px);margin:0 auto 8px}
+.progress-card .ring-copy strong{font-size:clamp(34px,9vw,46px)}
+.progress-card>.primary{width:100%;min-height:56px;margin-top:16px;font-size:15px}
+.home-more{margin-top:12px;background:transparent}
+.home-more>summary{background:var(--cb-card)}
+.home-more .stat-grid{padding:12px 0 0}
+.home-more .last-walk{margin-top:10px}
+.next-card{margin-top:14px}
+.alarm-options{margin-top:17px;background:transparent}
+.alarm-options>summary{background:var(--cb-card)}
+.alarm-options .tone-row{margin-top:0;border:0;border-radius:0;box-shadow:none}
+.alarm-list{gap:10px}
+.alarm-row{padding:16px 17px}
+.alarm-time{font-size:clamp(25px,7vw,31px)}
+.editor{padding:19px}
+.editor>.primary{width:100%;min-height:52px;margin-top:8px}
+.walk-page h1{font-size:clamp(40px,10vw,53px)}
+.walk-overview{margin:0 0 13px;padding:23px 20px}
+.walk-overview-main strong{font-size:clamp(64px,17vw,82px)}
+.walk-actions{display:grid;grid-template-columns:1fr auto;align-items:center}
+.walk-actions .primary{min-width:0;min-height:56px;font-size:15px}
+.walk-actions .secondary{min-height:48px}
+.walk-goal-details{margin:0 0 12px}
+.walk-goal-details>summary{font-size:11px}
+.walk-goal-card{border:0;border-radius:0;box-shadow:none;padding:0 15px 14px}
+.walk-map-section{padding:10px}
+.walk-map-frame{height:clamp(260px,60vh,390px)}
+.walk-insights{margin-top:12px}
+.result-hero{padding-top:13px}
+.result-page h1{font-size:clamp(52px,13vw,68px);line-height:.98}
+.result-summary{margin:20px 0 16px;padding:22px}
+.result-primary-stat strong{font-size:clamp(64px,16vw,78px)}
+.result-actions .primary{min-height:56px;font-size:15px}
+.result-actions .text-button{justify-self:center}
+.settings-page h1{margin-bottom:7px;font-size:clamp(42px,10vw,52px)}
+.settings-intro{margin-bottom:18px}
+.settings-group{margin-top:15px}
+.settings-list{padding:17px}
+.settings-advanced{margin-top:17px}
+.settings-advanced>.settings-group{margin:0;padding:0 15px 13px}
+.settings-advanced>.settings-group:first-of-type{padding-top:3px}
+.settings-advanced>.settings-group .settings-list{padding:0;border:0;box-shadow:none;background:transparent}
+.settings-advanced>.settings-group-title{padding-top:12px}
+.settings-danger{margin-top:12px}
+.settings-danger .danger-button{margin:0 14px 14px}
+.bottom-nav{z-index:20}
+@media(min-width:600px){
+ .progress-card{padding:24px}
+ .walk-map-frame{height:390px}
+}
+@media(prefers-reduced-motion:no-preference){
+ .onboarding-details>summary span,.home-more>summary span,.alarm-options>summary span,
+ .walk-goal-details>summary span,.settings-advanced>summary span{transition:transform .2s ease}
+}
