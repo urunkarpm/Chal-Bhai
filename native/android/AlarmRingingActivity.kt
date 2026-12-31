@@ -109,7 +109,9 @@ class AlarmRingingActivity : Activity() {
             source.getStringExtra("toneUri"),
             snoozeMinutes,
             source.getIntArrayExtra("repeatDays")?.toList().orEmpty(),
-            source.getLongExtra("baseTriggerAt", at)
+            source.getLongExtra("baseTriggerAt", at),
+            source.getIntExtra("wallClockHour", -1).takeIf { it in 0..23 },
+            source.getIntExtra("wallClockMinute", -1).takeIf { it in 0..59 }
         )
         dismissAlarm()
     }
