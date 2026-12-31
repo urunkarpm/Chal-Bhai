@@ -57,7 +57,8 @@ class AlarmRingingActivity : Activity() {
     private fun snoozeAlarm() {
         val source = alarmIntent ?: intent
         val id = source.getIntExtra("alarmId", 0)
-        val at = System.currentTimeMillis() + 15 * 60 * 1000L
+        val snoozeMinutes = source.getIntExtra("snoozeMinutes", 15).coerceIn(1, 60)
+        val at = System.currentTimeMillis() + snoozeMinutes * 60 * 1000L
         val manager = getSystemService(Context.ALARM_SERVICE) as AlarmManager
         if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S && !manager.canScheduleExactAlarms()) {
             dismissAlarm()
@@ -69,7 +70,8 @@ class AlarmRingingActivity : Activity() {
             at,
             source.getStringExtra("title") ?: "Chal bhai, walk ka time!",
             source.getStringExtra("body") ?: "Time for a walk.",
-            source.getStringExtra("toneUri")
+            source.getStringExtra("toneUri"),
+            snoozeMinutes
         )
         dismissAlarm()
     }
