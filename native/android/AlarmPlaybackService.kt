@@ -44,6 +44,8 @@ class AlarmPlaybackService : Service() {
             .putExtra("snoozeMinutes", intent?.getIntExtra("snoozeMinutes", 15) ?: 15)
             .putExtra("repeatDays", intent?.getIntArrayExtra("repeatDays"))
             .putExtra("baseTriggerAt", intent?.getLongExtra("baseTriggerAt", 0L) ?: 0L)
+            .putExtra("wallClockHour", intent?.getIntExtra("wallClockHour", -1) ?: -1)
+            .putExtra("wallClockMinute", intent?.getIntExtra("wallClockMinute", -1) ?: -1)
         val fullScreenPending = PendingIntent.getActivity(
             this, alarmId + 300000, fullScreenIntent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
