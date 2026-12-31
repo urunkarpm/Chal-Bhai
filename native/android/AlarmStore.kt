@@ -2,6 +2,7 @@ package com.chalbhai.steps
 
 import android.app.AlarmManager
 import android.app.PendingIntent
+import java.util.Calendar
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -25,7 +26,9 @@ object AlarmStore {
         title: String,
         body: String,
         toneUri: String?,
-        snoozeMinutes: Int = 15
+        snoozeMinutes: Int = 15,
+        repeatDays: List<Int> = emptyList(),
+        baseTriggerAt: Long = triggerAt
     ) {
         val record = JSONObject()
             .put("id", id)
@@ -34,8 +37,54 @@ object AlarmStore {
             .put("body", body)
             .put("toneUri", toneUri ?: JSONObject.NULL)
             .put("snoozeMinutes", snoozeMinutes.coerceIn(1, 60))
+            .put("repeatDays", org.json.JSONArray(repeatDays.filter { it in 0..6 }.distinct()))
+            .put("baseTriggerAt", baseTriggerAt)
         prefs(context).edit().putString(id.toString(), record.toString()).apply()
         scheduleStored(context, record)
+    }
+
+    /** Called before ringing starts. A repeating alarm is advanced from its original wall-clock time. */
+    fun onAlarmTriggered(context: Context, intent: Intent) {
+        val id = intent.getIntExtra("alarmId", 0)
+        val repeatDays = intent.getIntArrayExtra("repeatDays")?.toList().orEmpty().filter { it in 0..6 }.distinct()
+        if (repeatDays.isEmpty()) {
+            prefs(context).edit().remove(id.toString()).apply()
+            return
+        }
+        val baseTriggerAt = intent.getLongExtra("baseTriggerAt", System.currentTimeMillis())
+        val base = Calendar.getInstance().apply { timeInMillis = baseTriggerAt }
+        val next = Calendar.getInstance().apply {
+            set(Calendar.HOUR_OF_DAY, base.get(Calendar.HOUR_OF_DAY))
+            set(Calendar.MINUTE, base.get(Calendar.MINUTE))
+            set(Calendar.SECOND, 0)
+            set(Calendar.MILLISECOND, 0)
+        }
+        val now = System.currentTimeMillis()
+        var found = false
+        for (offset in 0..7) {
+            val candidate = (next.clone() as Calendar).apply { add(Calendar.DAY_OF_YEAR, offset) }
+            val appDay = candidate.get(Calendar.DAY_OF_WEEK) - Calendar.SUNDAY
+            if (appDay in repeatDays && candidate.timeInMillis > now) {
+                next.timeInMillis = candidate.timeInMillis
+                found = true
+                break
+            }
+        }
+        if (!found) {
+            prefs(context).edit().remove(id.toString()).apply()
+            return
+        }
+        schedule(
+            context,
+            id,
+            next.timeInMillis,
+            intent.getStringExtra("title") ?: "Chal bhai, walk ka time!",
+            intent.getStringExtra("body") ?: "Time for a walk.",
+            intent.getStringExtra("toneUri"),
+            intent.getIntExtra("snoozeMinutes", 15),
+            repeatDays,
+            baseTriggerAt
+        )
     }
 
     fun cancel(context: Context, id: Int) {
@@ -78,12 +127,17 @@ object AlarmStore {
         val body = record.optString("body", "Time for a walk.")
         val tone = if (record.isNull("toneUri")) null else record.optString("toneUri")
         val snoozeMinutes = record.optInt("snoozeMinutes", 15).coerceIn(1, 60)
+        val repeatDaysJson = record.optJSONArray("repeatDays") ?: org.json.JSONArray()
+        val repeatDays = (0 until repeatDaysJson.length()).mapNotNull { index -> repeatDaysJson.optInt(index).takeIf { it in 0..6 } }.distinct()
+        val baseTriggerAt = record.optLong("baseTriggerAt", triggerAt)
         val alarmIntent = Intent(context, AlarmReceiver::class.java).apply {
             putExtra("alarmId", id)
             putExtra("title", title)
             putExtra("body", body)
             putExtra("toneUri", tone)
             putExtra("snoozeMinutes", snoozeMinutes)
+            putExtra("repeatDays", repeatDays.toIntArray())
+            putExtra("baseTriggerAt", baseTriggerAt)
         }
         val pending = PendingIntent.getBroadcast(
             context, id, alarmIntent,
