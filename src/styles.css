@@ -1238,3 +1238,33 @@ button,.app-shell input,.app-shell select,.app-shell textarea{
 @media(max-width:360px){
   :root{--type-title-size:40px;--type-headline-size:24px}
 }
+
+/* Normalize all authored text nodes before assigning their semantic role. */
+.app-shell :where(p,span,small,label,button,input,select,textarea,a,b,strong,li){
+  font-size:var(--type-body-size)!important;
+  line-height:var(--type-body-line)!important;
+}
+.app-shell :where(h1,.type-title,.walk-overview-main>strong,.ring-copy>strong,
+.walk-metrics>strong,.result-primary-stat>strong){
+  font-size:var(--type-title-size)!important;
+  line-height:var(--type-title-line)!important;
+}
+.app-shell :where(h2,.type-headline,.page-heading h1,.next-card b,.alarm-time,
+.stat b,.walk-overview-grid b,.walk-bottom b,.result-stats b,
+.result-secondary-stats b,.elevation-current strong,.speed-current strong,
+.elevation-stats b,.speed-stats b,.walk-map-heading b,.elevation-heading b,
+.speed-heading b,.tone-row b,.setting-row b,.walk-goal-heading b){
+  font-size:var(--type-headline-size)!important;
+  line-height:var(--type-headline-line)!important;
+}
+.app-shell :where(.kicker,.section-label,.hint,.local-pill,.ring-copy span,
+.stat span,.walk-metrics>span:not(.section-label),.walk-bottom small,
+.result-stats span,.result-primary-stat span,.result-secondary-stats span,
+.coming,.status,.map-live,.map-waiting,.elevation-source,.elevation-current span,
+.elevation-stats span,.elevation-range,.elevation-footnote,.speed-unit,
+.speed-current span,.speed-stats span,.speed-stats b small,.speed-footnote,
+.walk-state,.settings-group-title,.map-status,.map-attribution-note,
+.map-empty-overlay small,.walk-goal-heading b small){
+  font-size:var(--type-caption-size)!important;
+  line-height:var(--type-caption-line)!important;
+}
