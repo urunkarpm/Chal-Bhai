@@ -893,3 +893,42 @@ h2{color:var(--cb-ink);font-size:21px;letter-spacing:-.045em}
 
 /* Keep the alarm editor and empty state to one obvious add/save action. */
 .page:has(.editor) .round-add,.page:has(.empty) .round-add{display:none}
+
+
+/* Unified Lucide outline system: 24-unit icon canvas, 1.5px rounded strokes. */
+svg.lucide{
+  stroke:currentColor;
+  stroke-width:1.5;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+  vertical-align:-0.16em;
+  flex-shrink:0;
+}
+button svg.lucide,.text-button svg.lucide{color:inherit}
+button,.bottom-nav button,.icon-button,.round-add,.day,.toggle,
+.maplibregl-ctrl button,[role="button"]{
+  min-width:44px;
+  min-height:44px;
+}
+.icon-button{width:44px;height:44px;padding:10px}
+.round-add{width:48px;height:48px}
+.day{min-width:44px;min-height:44px}
+.walk-map-section button,.walk-map-frame button,.maplibregl-ctrl button{min-width:44px;min-height:44px}
+summary{min-height:44px}
+.stat-icon,.next-icon,.last-walk-icon,.editor-icon,.tone-icon,.success-mark,.onboarding-mark,.empty-icon{
+  display:inline-flex;align-items:center;justify-content:center;
+}
+.stat-icon svg.lucide,.next-icon svg.lucide,.last-walk-icon svg.lucide,
+.editor-icon svg.lucide,.tone-icon svg.lucide,.success-mark svg.lucide,
+.onboarding-mark svg.lucide,.empty-icon svg.lucide{width:24px;height:24px}
+.walk-state,.map-live,.map-waiting{display:inline-flex;align-items:center;gap:6px}
+.walk-state svg.lucide,.map-live svg.lucide,.map-waiting svg.lucide{width:16px;height:16px}
+.home-more>summary svg.lucide,.home-history>summary svg.lucide,
+.onboarding-details>summary svg.lucide,.alarm-options>summary svg.lucide,
+.walk-goal-details>summary svg.lucide,.settings-advanced>summary svg.lucide,
+.settings-danger>summary svg.lucide,.walk-insights>summary svg.lucide{color:inherit}
+.last-walk-arrow{display:inline-flex;align-items:center;justify-content:center}
+@media(prefers-reduced-motion:no-preference){
+  button svg.lucide{transition:transform .16s ease}
+  button:active svg.lucide{transform:scale(.94)}
+}
