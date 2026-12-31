@@ -13,7 +13,7 @@ export interface ScheduleAlarmOptions {
 export interface ToneResult { uri?: string; title?: string }
 export interface AlarmPlugin {
   getAlarmPermission(): Promise<AlarmPermissionState>;
-  openAlarmPermissionSettings(): Promise<void>;
+  openAlarmPermissionSettings(): Promise<AlarmPermissionState>;
   schedule(options: ScheduleAlarmOptions): Promise<void>;
   cancel(options: { id: number }): Promise<void>;
   pickTone(): Promise<ToneResult>;
