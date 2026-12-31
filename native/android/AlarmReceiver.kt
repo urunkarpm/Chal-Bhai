@@ -16,6 +16,8 @@ class AlarmReceiver : BroadcastReceiver() {
             putExtra("snoozeMinutes", intent.getIntExtra("snoozeMinutes", 15))
             putExtra("repeatDays", intent.getIntArrayExtra("repeatDays"))
             putExtra("baseTriggerAt", intent.getLongExtra("baseTriggerAt", 0L))
+            putExtra("wallClockHour", intent.getIntExtra("wallClockHour", -1))
+            putExtra("wallClockMinute", intent.getIntExtra("wallClockMinute", -1))
         }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) context.startForegroundService(serviceIntent)
         else context.startService(serviceIntent)
