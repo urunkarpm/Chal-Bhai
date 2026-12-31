@@ -20,6 +20,10 @@ class AlarmPlaybackService : Service() {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         if (intent?.action == ACTION_DISMISS) {
+            ringtone?.stop()
+            ringtone = null
+            sendBroadcast(Intent(ACTION_ALARM_DISMISSED).setPackage(packageName))
+            stopForeground(STOP_FOREGROUND_REMOVE)
             stopSelf()
             return START_NOT_STICKY
         }
@@ -83,5 +87,5 @@ class AlarmPlaybackService : Service() {
 
     override fun onBind(intent: Intent?): IBinder? = null
 
-    companion object { const val ACTION_DISMISS = "com.chalbhai.steps.DISMISS_ALARM" }
+    companion object { const val ACTION_DISMISS = "com.chalbhai.steps.DISMISS_ALARM"; const val ACTION_ALARM_DISMISSED = "com.chalbhai.steps.ALARM_DISMISSED" }
 }
