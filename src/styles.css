@@ -889,3 +889,7 @@ h2{color:var(--cb-ink);font-size:21px;letter-spacing:-.045em}
 .home-history>summary span{color:var(--cb-green);font-size:18px}
 .home-history[open]>summary span{transform:rotate(45deg)}
 .home-history .last-walk{margin:0 12px 12px}
+
+
+/* Keep the alarm editor and empty state to one obvious add/save action. */
+.alarms-page:has(.editor) .round-add,.page:has(.empty) .round-add{display:none}
