@@ -12,6 +12,7 @@ class AlarmReceiver : BroadcastReceiver() {
             putExtra("title", intent.getStringExtra("title") ?: "Chal bhai, walk ka time!")
             putExtra("body", intent.getStringExtra("body") ?: "Time for a walk.")
             putExtra("toneUri", intent.getStringExtra("toneUri"))
+            putExtra("snoozeMinutes", intent.getIntExtra("snoozeMinutes", 15))
         }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) context.startForegroundService(serviceIntent)
         else context.startService(serviceIntent)
