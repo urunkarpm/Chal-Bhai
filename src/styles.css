@@ -236,3 +236,61 @@ h1 em{color:#6d9c22;font-style:normal}
  .walk-bottom{width:100%;justify-content:flex-start;padding:12px 0 0;border-left:0;border-top:1px solid #ffffff20}
 }
 @media(prefers-reduced-motion:reduce){.walk-actions{backdrop-filter:none}}
+
+
+/* Dashboard and reminder interaction polish */
+.privacy-dot{display:inline-block;width:6px;height:6px;margin-right:5px;border-radius:50%;background:#78a83a;vertical-align:1px}
+.welcome-eyebrow{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.welcome-eyebrow>span{display:inline-flex;align-items:center;gap:5px;color:#849078;font-size:7px;font-weight:900;letter-spacing:.1em}
+.welcome h1{margin:14px 0 12px}
+.stat{gap:10px}
+.stat-icon{display:flex!important;align-items:center;gap:6px;color:#78856e!important}
+.stat b small{color:#829080;font-size:10px;font-weight:700;letter-spacing:0}
+.next-card{display:grid;grid-template-columns:42px minmax(0,1fr) auto;align-items:center;gap:12px}
+.next-icon,.tone-icon,.editor-icon,.last-walk-icon{display:grid;place-items:center;width:40px;height:40px;border-radius:14px;background:#eff6df;color:#5c8420}
+.next-copy{min-width:0}
+.next-copy .section-label{margin-bottom:5px}
+.next-copy b{display:block;font-size:20px}
+.next-copy .hint{margin:4px 0 0}
+.next-card .text-button{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.last-walk{display:flex;align-items:center;gap:11px;margin:12px 2px 0;padding:13px 14px;border:1px solid #14211b10;border-radius:17px;background:#ffffffa8}
+.last-walk-icon{width:34px;height:34px;border-radius:11px}
+.last-walk>div{display:flex;min-width:0;flex:1;flex-direction:column;gap:4px}
+.last-walk .section-label{font-size:8px}
+.last-walk b{color:#25342a;font-size:12px}
+.last-walk b i{color:#9aa396;font-style:normal}
+.last-walk-arrow{color:#759b3a;font-size:17px}
+.editor{padding:19px}
+.editor-title{margin-bottom:20px}
+.editor-title>div{display:flex;align-items:center;gap:11px}
+.editor-title .editor-icon{width:42px;height:42px}
+.editor-title .section-label{margin:0 0 4px}
+.editor-title b{color:#17251b;font-size:15px;letter-spacing:-.02em}
+.editor>label{gap:8px}
+.editor>label:before{content:"Choose a time";color:#78847c;font-size:10px;font-weight:650;letter-spacing:0}
+.editor .day-picker{margin-top:10px}
+.editor>.primary{margin-top:4px}
+.tone-row{display:grid;grid-template-columns:40px minmax(0,1fr) auto;align-items:center;gap:11px}
+.tone-icon{width:38px;height:38px}
+.tone-copy{min-width:0}
+.tone-copy b{color:#17251b}
+.tone-copy .hint{margin:4px 0 0}
+.tone-row .text-button{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.alarm-row{display:flex;align-items:center;justify-content:space-between;gap:12px;transition:box-shadow .18s,transform .18s}
+.alarm-row:active{transform:scale(.995)}
+.alarm-actions{gap:8px}
+.alarm-actions .toggle{margin-right:3px}
+.bottom-nav button.openui-button-base{gap:5px}
+.bottom-nav button.openui-button-base svg{stroke-width:1.9}
+.bottom-nav button.active.openui-button-base svg{stroke-width:2.4}
+@media(max-width:390px){
+ .welcome-eyebrow>span{font-size:6px;letter-spacing:.06em}
+ .next-card{grid-template-columns:36px minmax(0,1fr) auto;gap:8px;padding:15px 12px}
+ .next-icon{width:35px;height:35px}
+ .next-copy b{font-size:17px}
+ .next-card .text-button{padding-inline:5px;font-size:10px}
+ .tone-row{grid-template-columns:34px minmax(0,1fr) auto;gap:8px;padding:14px 12px}
+ .tone-icon{width:33px;height:33px}
+ .tone-row .text-button{padding-inline:4px;font-size:10px}
+ .alarm-actions{gap:5px}
+}
