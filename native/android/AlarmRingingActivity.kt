@@ -14,6 +14,7 @@ import android.view.WindowManager
 import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.TextView
+import android.widget.Toast
 
 class AlarmRingingActivity : Activity() {
     private var alarmIntent: Intent? = null
@@ -96,7 +97,7 @@ class AlarmRingingActivity : Activity() {
         val at = System.currentTimeMillis() + snoozeMinutes * 60 * 1000L
         val manager = getSystemService(Context.ALARM_SERVICE) as AlarmManager
         if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S && !manager.canScheduleExactAlarms()) {
-            dismissAlarm()
+            Toast.makeText(this, "Allow exact alarms in Android settings before snoozing.", Toast.LENGTH_LONG).show()
             return
         }
         AlarmStore.schedule(
