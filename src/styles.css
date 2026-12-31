@@ -1281,3 +1281,44 @@ button,.app-shell input,.app-shell select,.app-shell textarea{
 .tone-row b,.setting-row b,.walk-goal-heading b){
   font-weight:var(--weight-semibold)!important;
 }
+
+
+/* Task hierarchy pass — keep each screen's next action unmistakable. */
+.settings-primary-group .settings-list{
+  padding:24px;
+  border:1px solid var(--accent);
+}
+.settings-primary-group .inline-input{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto;
+  align-items:center;
+  gap:12px;
+}
+.settings-primary-group .inline-input .primary{
+  min-width:112px;
+}
+.settings-primary-group label{
+  gap:12px;
+}
+.settings-primary-group label+label{
+  margin-top:24px;
+  padding-top:24px;
+  border-top:1px solid var(--border);
+}
+.page-heading>div>.muted{
+  margin-top:8px;
+}
+.alarm-list:empty{
+  display:none;
+}
+.next-card{
+  align-items:center;
+}
+.next-card .next-copy{
+  min-width:0;
+}
+@media(max-width:360px){
+  .settings-primary-group .settings-list{padding:16px}
+  .settings-primary-group .inline-input{grid-template-columns:1fr}
+  .settings-primary-group .inline-input .primary{width:100%}
+}
