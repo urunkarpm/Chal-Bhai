@@ -881,3 +881,11 @@ h2{color:var(--cb-ink);font-size:21px;letter-spacing:-.045em}
  .onboarding-details>summary span,.home-more>summary span,.alarm-options>summary span,
  .walk-goal-details>summary span,.settings-advanced>summary span{transition:transform .2s ease}
 }
+
+
+.home-history{margin-top:12px;border:1px solid var(--cb-line);border-radius:16px;background:var(--cb-card);overflow:hidden}
+.home-history>summary{display:flex;justify-content:space-between;align-items:center;padding:13px 16px;min-height:48px;list-style:none;color:var(--cb-ink);font-size:12px;font-weight:750;cursor:pointer}
+.home-history>summary::-webkit-details-marker{display:none}
+.home-history>summary span{color:var(--cb-green);font-size:18px}
+.home-history[open]>summary span{transform:rotate(45deg)}
+.home-history .last-walk{margin:0 12px 12px}
