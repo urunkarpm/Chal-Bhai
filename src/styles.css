@@ -348,3 +348,51 @@ h1 em{color:#6d9c22;font-style:normal}
  .onboarding-page .setup-steps{margin-top:19px}
  .result-primary-stat strong{font-size:48px}
 }
+
+
+/* Walk tab — one glanceable dashboard, with secondary telemetry tucked away. */
+.walk-page{display:flex;flex-direction:column;gap:12px}
+.walk-page .walk-topline{margin:0 1px 2px;align-items:center}
+.walk-page .walk-topline h1{font-size:clamp(35px,9vw,46px)}
+.walk-goal-card{padding:17px 18px 15px;border:1px solid #dce7ce;border-radius:20px;background:#fafff3}
+.walk-goal-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.walk-goal-heading>div{display:grid;gap:6px}
+.walk-goal-heading .section-label{margin:0;color:#738366}
+.walk-goal-heading b{color:#17251b;font-size:20px;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.walk-goal-heading b small{color:#879187;font-size:11px;font-weight:650;letter-spacing:0}
+.walk-goal-percent{color:#5c8420;font-size:13px;font-weight:900;font-variant-numeric:tabular-nums}
+.walk-goal-track{height:8px;margin:14px 0 10px;overflow:hidden;border-radius:20px;background:#e6ecde}
+.walk-goal-track>span{display:block;height:100%;border-radius:20px;background:#79a934;transition:width .25s ease}
+.walk-goal-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;color:#778273;font-size:9px}
+.walk-overview{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:14px;padding:18px 19px;border-radius:22px;background:#17271e;color:#f7faef}
+.walk-overview-main{display:flex;min-width:0;flex-direction:column;gap:5px}
+.walk-overview-main .section-label{color:#a9b99f}
+.walk-overview-main strong{color:#f7faef;font-size:clamp(38px,10vw,48px);line-height:1;letter-spacing:-.075em;font-variant-numeric:tabular-nums}
+.walk-overview-live{color:#a9b99f;font-size:9px}
+.walk-overview-grid{display:grid;gap:13px;min-width:92px;padding-left:15px;border-left:1px solid #ffffff20}
+.walk-overview-grid>div{display:grid;gap:3px}
+.walk-overview-grid b{color:#f7faef;font-size:19px;font-variant-numeric:tabular-nums}
+.walk-overview-grid span{color:#a9b99f;font-size:7px;font-weight:850;letter-spacing:.1em}
+.walk-map-primary{margin:0;padding:13px;border-radius:22px}
+.walk-map-primary .walk-map-heading{margin-bottom:10px}
+.walk-map-primary .map-status{margin:9px 2px 1px}
+.walk-insights{overflow:hidden;border:1px solid #14211b12;border-radius:20px;background:#fff;box-shadow:0 8px 24px #1d2b1b08}
+.walk-insights>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px 17px;list-style:none;cursor:pointer}
+.walk-insights>summary::-webkit-details-marker{display:none}
+.walk-insights>summary>span:first-child{display:grid;gap:4px}
+.walk-insights>summary b{color:#17251b;font-size:13px}
+.walk-insights>summary small{color:#879187;font-size:10px}
+.insights-chevron{color:#6c922e;font-size:22px;transition:transform .18s}
+.walk-insights[open] .insights-chevron{transform:rotate(180deg)}
+.walk-insights-content{display:grid;gap:10px;padding:0 10px 10px}
+.walk-insights-content .walk-speed,.walk-insights-content .walk-elevation{margin:0;box-shadow:none}
+.walk-step-disclaimer{margin:0 3px;color:#879187;font-size:9px;line-height:1.5}
+.walk-page .walk-actions{display:grid;grid-template-columns:1fr 1.25fr;gap:9px;margin-top:0}
+.walk-page .walk-actions .openui-button-base{min-height:50px}
+@media(max-width:390px){
+ .walk-goal-card{padding:15px}
+ .walk-goal-foot{align-items:flex-start;flex-direction:column;gap:4px}
+ .walk-overview{grid-template-columns:minmax(0,1fr) auto;gap:9px;padding:16px 14px}
+ .walk-overview-grid{min-width:78px;padding-left:11px}
+ .walk-overview-grid b{font-size:17px}
+}
